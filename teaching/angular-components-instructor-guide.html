@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>دليل المدرب: مكونات Angular من الصفر إلى ngProjectAs</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 16mm 14mm 18mm 14mm;
+    }
+    @page:first {
+      margin: 0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+      color: #2b2730;
+      background: #fff;
+      font-size: 11.5pt;
+      line-height: 1.75;
+    }
+
+    h1, h2, h3, h4 { line-height: 1.35; color: #2a1248; margin: 0 0 0.5rem; }
+    h1 { font-size: 26pt; }
+    h2 { font-size: 17pt; border-bottom: 3px solid #691ebe; padding-bottom: 0.25rem; margin-top: 0; }
+    h3 { font-size: 13.5pt; color: #4b1d86; margin-top: 1.1rem; }
+    h4 { font-size: 12pt; color: #5a2a8a; }
+
+    p { margin: 0 0 0.7rem; }
+    ul, ol { margin: 0.2rem 0 0.9rem; padding-right: 1.3rem; padding-left: 0; }
+    li { margin-bottom: 0.28rem; }
+
+    .cover {
+      min-height: 297mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      background: linear-gradient(160deg, #2a1248 0%, #4b1d86 55%, #691ebe 100%);
+      color: #fff;
+      padding: 22mm 16mm;
+      margin: 0;
+    }
+    .cover h1, .cover h2, .cover p, .cover li { color: #fff; border: 0; }
+    .cover .kicker {
+      letter-spacing: 0.08em;
+      font-size: 11pt;
+      opacity: 0.85;
+      margin-bottom: 1rem;
+    }
+    .cover h1 { font-size: 30pt; margin-bottom: 0.6rem; }
+    .cover .subtitle { font-size: 14pt; opacity: 0.95; max-width: 150mm; }
+    .cover .meta {
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+    }
+    .cover .path {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: 1.2rem;
+    }
+    .cover .chip {
+      background: rgba(255,255,255,0.14);
+      border-radius: 999px;
+      padding: 0.2rem 0.7rem;
+      font-size: 10pt;
+    }
+
+    .page { page-break-before: auto; }
+    h2 { break-before: auto; break-after: avoid; margin-top: 1.4rem; }
+    h3 { break-after: avoid; }
+    .goal, .note, .warn, .exercise, .check, .teacher, table, pre { break-inside: avoid; }
+    .keep { page-break-inside: avoid; }
+
+    .toc a { color: #4b1d86; text-decoration: none; }
+    .toc ol { padding-right: 1.4rem; }
+    .toc li { margin-bottom: 0.4rem; }
+
+    .goal, .note, .warn, .exercise, .check, .teacher {
+      border-radius: 8px;
+      padding: 0.75rem 0.95rem;
+      margin: 0.8rem 0 1rem;
+      page-break-inside: avoid;
+    }
+    .goal { background: #f3e9ff; border-right: 5px solid #691ebe; }
+    .note { background: #eef6ff; border-right: 5px solid #2b6cb0; }
+    .warn { background: #fff4e8; border-right: 5px solid #c05621; }
+    .exercise { background: #eefaf1; border-right: 5px solid #2f855a; }
+    .check { background: #f7f7f8; border-right: 5px solid #4a5568; }
+    .teacher { background: #faf5ff; border: 1px dashed #9b6ad6; }
+
+    .label {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 10pt;
+      margin-bottom: 0.25rem;
+    }
+
+    pre, code {
+      font-family: Consolas, "Courier New", monospace;
+      direction: ltr;
+      text-align: left;
+      unicode-bidi: isolate;
+    }
+    code {
+      background: #f1eef5;
+      padding: 0.05rem 0.3rem;
+      border-radius: 4px;
+      font-size: 9.6pt;
+    }
+    pre {
+      background: #1e1a24;
+      color: #f4eefe;
+      padding: 0.8rem 0.9rem;
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 8.7pt;
+      line-height: 1.45;
+      margin: 0.4rem 0 0.9rem;
+      white-space: pre-wrap;
+      page-break-inside: avoid;
+    }
+    pre code { background: transparent; color: inherit; padding: 0; font-size: inherit; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.5rem 0 1rem;
+      font-size: 10.5pt;
+      page-break-inside: avoid;
+    }
+    th, td {
+      border: 1px solid #d9d0e3;
+      padding: 0.4rem 0.55rem;
+      vertical-align: top;
+    }
+    th { background: #f3e9ff; color: #2a1248; }
+
+    .step-num {
+      display: inline-block;
+      background: #691ebe;
+      color: #fff;
+      border-radius: 999px;
+      padding: 0.05rem 0.6rem;
+      font-size: 10pt;
+      margin-left: 0.4rem;
+    }
+
+    .small { font-size: 10pt; color: #5c5663; }
+    .footer-note { margin-top: 1.5rem; font-size: 10pt; color: #5c5663; }
+    .ltr { direction: ltr; text-align: left; unicode-bidi: isolate; }
+  </style>
+</head>
+<body>
+
+<section class="cover">
+  <div>
+    <div class="kicker">دليل عملي للمدرب والطلاب · Angular 18 · Standalone Components · Signals</div>
+    <h1>من صفحة واحدة<br/>إلى مكونات قابلة لإعادة الاستخدام</h1>
+    <p class="subtitle">
+      شرح خطوة بخطوة لبناء لوحة التحكم الظاهرة في المشروع:
+      Signals، ثم إنشاء المكونات، ثم Signal Inputs، ثم Attribute Selector، ثم إسقاط المحتوى
+      عبر <span class="ltr">ng-content</span> و <span class="ltr">select</span> و <span class="ltr">ngProjectAs</span>.
+    </p>
+    <div class="path">
+      <span class="chip">٠ — Signals</span>
+      <span class="chip">١ — إنشاء المكونات</span>
+      <span class="chip">٢ — Signal Inputs</span>
+      <span class="chip">٣ — Attribute Selector</span>
+      <span class="chip">٤ — ng-content</span>
+      <span class="chip">٥ — فتحات متعددة</span>
+      <span class="chip">٦ — select</span>
+      <span class="chip">٧ — ngProjectAs</span>
+    </div>
+  </div>
+  <div class="meta">
+    <p><strong>المشروع:</strong> cmp-deep-dive — لوحة تحكم فيها Header وثلاث بطاقات: Server Status و Traffic و Support Tickets.</p>
+    <p><strong>طريقة الاستخدام:</strong> الطالب ينفّذ بنفسه. المدرب يشرح الفكرة، ثم يطلب كتابة الكود، ثم يراجع نقطة التحقق في نهاية كل محطة.</p>
+    <p style="margin:0"><strong>قاعدة الدرس:</strong> لا ننتقل إلى المحطة التالية قبل أن تعمل الواجهة كما كانت، حتى لو تغيّر تنظيم الملفات.</p>
+  </div>
+</section>
+
+<section>
+  <h2>كيف تستخدم هذا الدليل في الحصة</h2>
+  <div class="teacher">
+    <div class="label">للمدرب</div>
+    <p>ابدأ من المشروع الحالي كما هو. لا تعطِ الكود النهائي في البداية. في كل محطة:</p>
+    <ol>
+      <li>اعرض المشكلة في الواجهة أو في تكرار الكود.</li>
+      <li>اسأل الطلاب: أين يجب أن يعيش هذا الجزء؟</li>
+      <li>دعهم ينشئون الملفات ويكتبون الكود.</li>
+      <li>قارن النتيجة بنقطة التحقق.</li>
+      <li>ناقش الخطأ الشائع قبل الانتقال.</li>
+    </ol>
+  </div>
+
+  <h3>الهدف النهائي</h3>
+  <p>الوصول إلى نفس الواجهة، لكن بكود منظم:</p>
+  <ul>
+    <li>رأس الصفحة مكوّن مستقل.</li>
+    <li>كل بطاقة تستخدم غلافاً مشتركاً بدل تكرار شكل البطاقة.</li>
+    <li>البيانات داخل المكونات تُكتب كـ Signals، وتُقرأ في القالب باستدعاء الدالة.</li>
+    <li>عنوان البطاقة وصورتها ومحتواها تُمرَّر بمرونة.</li>
+    <li>زر Logout وزر Submit يستخدمان نفس مكوّن الزر عبر Attribute Selector.</li>
+    <li>نص الزر وأيقونته يُسقطان في مكانيهما عبر <code>ng-content</code> و <code>select</code>.</li>
+    <li>عند الحاجة لتجميع أكثر من عنصر في فتحة واحدة نستخدم <code>ng-container</code> مع <code>ngProjectAs</code>.</li>
+  </ul>
+
+  <h3>خريطة الملفات بعد إكمال الدليل</h3>
+  <pre><code>src/app/
+  app.component.ts
+  app.component.html
+  header/header.component.ts
+  header/header.component.html
+  dashboard-item/dashboard-item.component.ts
+  dashboard-item/dashboard-item.component.html
+  server-status/server-status.component.ts
+  server-status/server-status.component.html
+  traffic/traffic.component.ts
+  traffic/traffic.component.html
+  tickets/tickets.component.ts
+  tickets/tickets.component.html
+  shared/button/button.component.ts
+  shared/button/button.component.html</code></pre>
+
+  <h3>أوامر يحتاجها الطالب</h3>
+  <pre><code>ng serve
+ng generate component header --skip-tests
+ng generate component dashboard-item --skip-tests
+ng generate component server-status --skip-tests
+ng generate component traffic --skip-tests
+ng generate component tickets --skip-tests
+ng generate component shared/button --skip-tests</code></pre>
+  <p class="small">المشروع يستخدم Standalone Components. بعد إنشاء أي مكوّن يجب استيراده داخل المكوّن الذي سيستخدمه عبر خاصية <code>imports</code>.</p>
+</section>
+
+<section class="page station-start">
+  <h2>المحطة 0 — قراءة المشروع قبل أي تقسيم</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    أن يرى الطالب أن الواجهة تعمل، لكن كل شيء مكتوب في ملف واحد. هذا هو سبب الحاجة إلى المكونات.
+  </div>
+
+  <p>افتح الملفات التالية واطلب من الطلاب تحديد الأجزاء بالعين:</p>
+  <ul>
+    <li><code>src/app/app.component.html</code>: رأس الصفحة + ثلاث بطاقات.</li>
+    <li><code>src/app/app.component.ts</code>: بيانات المرور، أعلى قيمة، وحالة الخادم. هذه القيم حالياً خصائص عادية، وسنحوّلها إلى Signals.</li>
+    <li><code>src/styles.css</code>: التنسيق العام للبطاقات والأزرار والمخطط.</li>
+  </ul>
+
+  <h3>ماذا يوجد الآن داخل الصفحة؟</h3>
+  <table>
+    <thead>
+      <tr><th>الجزء</th><th>مكانه الحالي</th><th>المشكلة</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>الشعار والقائمة وزر Logout</td><td><code>app.component.html</code></td><td>رأس الصفحة مختلط مع محتوى اللوحة</td></tr>
+      <tr><td>شكل البطاقة: إطار + صورة + عنوان</td><td>مكرر 3 مرات</td><td>أي تعديل على شكل البطاقة يجب تكراره</td></tr>
+      <tr><td>حالة الخادم</td><td>داخل البطاقة الأولى</td><td>المنطق والعرض غير معزولين</td></tr>
+      <tr><td>مخطط المرور</td><td>داخل البطاقة الثانية</td><td>البيانات والعرض في المكوّن الجذر</td></tr>
+      <tr><td>تذاكر الدعم</td><td>نص Todo فقط</td><td>الواجهة المطلوبة فيها نموذج Title / Request / Submit</td></tr>
+      <tr><td>زر Logout</td><td>زر عادي مع سهم</td><td>سنحتاج نفس شكل الزر في أكثر من مكان</td></tr>
+    </tbody>
+  </table>
+
+  <div class="exercise">
+    <div class="label">تمرين افتتاحي — 5 دقائق</div>
+    <p>اطلب من كل طالب أن يرسم على ورقة حدود المكونات المتوقعة قبل كتابة أي كود. الإجابة المتوقعة:</p>
+    <p><code>Header</code> · <code>DashboardItem</code> · <code>ServerStatus</code> · <code>Traffic</code> · <code>Tickets</code> · <code>Button</code></p>
+  </div>
+</section>
+
+<section class="page">
+  <h2>المحطة 0.1 — Signals: حالة المكوّن وقيمه المحسوبة</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    تحويل بيانات المشروع من خصائص عادية إلى Signals قبل تقسيم الصفحة. من هذه اللحظة كل قيمة تتغير أو تُقرأ في القالب تُكتب بهذه الطريقة.
+  </div>
+
+  <h3>ما هو Signal؟</h3>
+  <p>
+    الـ Signal وعاء يحمل قيمة، ويُعلم Angular عندما تتغير هذه القيمة.
+    بدل كتابة <code>currentStatus = 'online'</code> نكتب <code>currentStatus = signal('online')</code>.
+    القراءة لا تتم بذكر الاسم فقط، بل باستدعائه كدالة: <code>currentStatus()</code>.
+  </p>
+
+  <table>
+    <thead>
+      <tr><th>العملية</th><th>الكتابة</th><th>المعنى</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>إنشاء قيمة قابلة للتغيير</td><td><code>status = signal('online')</code></td><td>قيمة أولية داخل Signal</td></tr>
+      <tr><td>القراءة في القالب</td><td><code>status()</code></td><td>يجب وضع الأقواس</td></tr>
+      <tr><td>القراءة في الكلاس</td><td><code>this.status()</code></td><td>نفس القاعدة داخل TypeScript</td></tr>
+      <tr><td>تغيير القيمة</td><td><code>this.status.set('offline')</code></td><td>استبدال القيمة كلها</td></tr>
+      <tr><td>قيمة مشتقة</td><td><code>computed(() =&gt; ...)</code></td><td>تُحسب من Signals أخرى وتتحدّث معها</td></tr>
+    </tbody>
+  </table>
+
+  <h3>حوّل بيانات المكوّن الجذر</h3>
+  <p>المشروع الابتدائي ما زال يستخدم خصائص عادية. حوّلها أولاً حتى يعمل القالب مع Signals:</p>
+  <pre><code>// app.component.ts
+import { Component, computed, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  templateUrl: './app.component.html',
+})
+export class AppComponent {
+  dummyTrafficData = signal([
+    { id: 'd1', value: 433 },
+    { id: 'd2', value: 260 },
+    { id: 'd3', value: 290 },
+    { id: 'd4', value: 410 },
+    { id: 'd5', value: 397 },
+    { id: 'd6', value: 488 },
+    { id: 'd7', value: 589 },
+  ]);
+
+  maxTraffic = computed(() =&gt;
+    Math.max(...this.dummyTrafficData().map((data) =&gt; data.value))
+  );
+
+  currentStatus = signal('online');
+}</code></pre>
+
+  <p>ثم حدّث القالب ليقرأ الـ Signals بالأقواس:</p>
+  <pre><code>@if (currentStatus() === 'online') {
+  &lt;p&gt;Servers are online&lt;/p&gt;
+  &lt;p&gt;All systems are operational.&lt;/p&gt;
+} @else if (currentStatus() === 'offline') {
+  &lt;p&gt;Servers are offline&lt;/p&gt;
+  &lt;p&gt;Functionality should be restored soon.&lt;/p&gt;
+} @else {
+  &lt;p&gt;Server status is unknown&lt;/p&gt;
+  &lt;p&gt;Fetching server status failed.&lt;/p&gt;
+}
+
+@for (dataPoint of dummyTrafficData(); track dataPoint.id) {
+  &lt;div [style.height]="(dataPoint.value / maxTraffic()) * 100 + '%'"&gt;&lt;/div&gt;
+}</code></pre>
+
+  <div class="note">
+    <div class="label">لماذا computed هنا؟</div>
+    <code>maxTraffic</code> ليست قيمة مستقلة. هي نتيجة أعلى رقم داخل <code>dummyTrafficData</code>.
+    إذا تغيّرت بيانات المرور لاحقاً، يعيد <code>computed</code> الحساب تلقائياً. لا تحسبها مرة واحدة عند إنشاء المكوّن.
+  </div>
+
+  <div class="warn">
+    <div class="label">خطأ شائع</div>
+    كتابة <code>currentStatus</code> في القالب بدون أقواس. الـ Signal دالة. بدون <code>()</code> لن تحصل على القيمة النصية، والمقارنة مع <code>'online'</code> ستفشل.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    الواجهة ما زالت كما هي: الخوادم online والمخطط ظاهر. إذا اختفى النص أو المخطط، فالغالب أن القالب ما زال يقرأ الخاصية القديمة بدون أقواس، أو أن التحويل إلى Signal لم يكتمل.
+  </div>
+
+  <div class="exercise">
+    <div class="label">تمرين الطلاب</div>
+    <ol>
+      <li>حوّل <code>currentStatus</code> و <code>dummyTrafficData</code> إلى <code>signal()</code>.</li>
+      <li>حوّل <code>maxTraffic</code> إلى <code>computed()</code>.</li>
+      <li>حدّث القالب ليستدعي كل Signal بالأقواس.</li>
+      <li>غيّر الحالة مؤقتاً إلى <code>offline</code> وتأكد أن النص يتبدل، ثم أعدها إلى <code>online</code>.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">1</span> إنشاء المكونات</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    تفكيك الصفحة إلى مكونات. في نهاية هذه المحطة تبقى الواجهة كما هي تقريباً، لكن كل جزء يعيش في ملفه.
+  </div>
+
+  <h3>الفكرة التي نشرحها أولاً</h3>
+  <p>
+    المكوّن في Angular هو وحدة لها قالب ومنطق واسم استخدام.
+    بدل أن نكتب كل الصفحة داخل <code>app-root</code>، ننشئ مكونات أصغر ثم نستدعيها مثل وسوم HTML جديدة.
+  </p>
+  <pre><code>&lt;app-header /&gt;
+&lt;app-server-status /&gt;</code></pre>
+  <p>
+    الاسم يأتي من خاصية <code>selector</code>. إذا كان المحدد <code>app-header</code> فإننا نستخدم المكوّن هكذا: <code>&lt;app-header /&gt;</code>.
+  </p>
+
+  <h3>الخطوة 1.1 — إنشاء Header</h3>
+  <pre><code>ng generate component header --skip-tests</code></pre>
+  <p>انقل محتوى <code>&lt;header&gt;</code> من <code>app.component.html</code> إلى <code>header.component.html</code>:</p>
+  <pre><code>&lt;header&gt;
+  &lt;div id="logo"&gt;
+    &lt;img src="logo.png" alt="Website logo, a server" /&gt;
+  &lt;/div&gt;
+
+  &lt;nav&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href="/"&gt;Home&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="/"&gt;Management&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;
+        &lt;button&gt;
+          &lt;span&gt;Logout&lt;/span&gt;
+          &lt;span class="icon"&gt;→&lt;/span&gt;
+        &lt;/button&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;</code></pre>
+
+  <p>ثم استخدمه في <code>app.component.html</code> واستورده في <code>app.component.ts</code>:</p>
+  <pre><code>// app.component.ts
+import { Component } from '@angular/core';
+import { HeaderComponent } from './header/header.component';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [HeaderComponent],
+  templateUrl: './app.component.html',
+})
+export class AppComponent {
+  // البيانات تبقى هنا مؤقتاً
+}</code></pre>
+  <pre><code>&lt;!-- app.component.html --&gt;
+&lt;app-header /&gt;
+
+&lt;main&gt;
+  ... باقي اللوحة كما هي مؤقتاً ...
+&lt;/main&gt;</code></pre>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    الشعار و Home و Management و Logout ما زالت ظاهرة. إذا اختفى الرأس فالمكوّن لم يُستورد في <code>imports</code>.
+  </div>
+
+  <h3>الخطوة 1.2 — إنشاء مكونات البطاقات الثلاث</h3>
+  <pre><code>ng generate component server-status --skip-tests
+ng generate component traffic --skip-tests
+ng generate component tickets --skip-tests</code></pre>
+
+  <p>انقل منطق حالة الخادم إلى <code>ServerStatusComponent</code>:</p>
+  <pre><code>// server-status.component.ts
+import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-server-status',
+  standalone: true,
+  templateUrl: './server-status.component.html',
+})
+export class ServerStatusComponent {
+  currentStatus = signal('online');
+}</code></pre>
+  <pre><code>&lt;!-- server-status.component.html --&gt;
+@if (currentStatus() === 'online') {
+  &lt;p&gt;Servers are online&lt;/p&gt;
+  &lt;p&gt;All systems are operational.&lt;/p&gt;
+} @else if (currentStatus() === 'offline') {
+  &lt;p&gt;Servers are offline&lt;/p&gt;
+  &lt;p&gt;Functionality should be restored soon.&lt;/p&gt;
+} @else {
+  &lt;p&gt;Server status is unknown&lt;/p&gt;
+  &lt;p&gt;Fetching server status failed.&lt;/p&gt;
+}</code></pre>
+
+  <p>وانقل بيانات المخطط إلى <code>TrafficComponent</code>:</p>
+  <pre><code>// traffic.component.ts
+import { Component, computed, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-traffic',
+  standalone: true,
+  templateUrl: './traffic.component.html',
+})
+export class TrafficComponent {
+  dummyTrafficData = signal([
+    { id: 'd1', value: 433 },
+    { id: 'd2', value: 260 },
+    { id: 'd3', value: 290 },
+    { id: 'd4', value: 410 },
+    { id: 'd5', value: 397 },
+    { id: 'd6', value: 488 },
+    { id: 'd7', value: 589 },
+  ]);
+
+  maxTraffic = computed(() =&gt;
+    Math.max(...this.dummyTrafficData().map((data) =&gt; data.value))
+  );
+}</code></pre>
+  <pre><code>&lt;!-- traffic.component.html --&gt;
+&lt;div id="traffic"&gt;
+  &lt;p&gt;Last 7 days&lt;/p&gt;
+  &lt;div id="chart"&gt;
+    @for (dataPoint of dummyTrafficData(); track dataPoint.id) {
+      &lt;div [style.height]="(dataPoint.value / maxTraffic()) * 100 + '%'"&gt;&lt;/div&gt;
+    }
+  &lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+  <p>ثم أنشئ نموذج التذاكر ليطابق الواجهة المطلوبة:</p>
+  <pre><code>&lt;!-- tickets.component.html --&gt;
+&lt;form&gt;
+  &lt;p&gt;
+    &lt;label for="title"&gt;Title&lt;/label&gt;
+    &lt;input id="title" name="title" type="text" /&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;label for="request"&gt;Request&lt;/label&gt;
+    &lt;textarea id="request" name="request" rows="3"&gt;&lt;/textarea&gt;
+  &lt;/p&gt;
+  &lt;p&gt;
+    &lt;button type="submit"&gt;
+      &lt;span&gt;Submit&lt;/span&gt;
+      &lt;span class="icon"&gt;→&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/p&gt;
+&lt;/form&gt;</code></pre>
+
+  <p>أضف تنسيقاً بسيطاً للنموذج في <code>src/styles.css</code> حتى تقترب النتيجة من الصورة:</p>
+  <pre><code>form label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  color: #3e3b3e;
+}
+
+form input,
+form textarea {
+  width: 100%;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid #d0ccd4;
+  border-radius: 4px;
+  font: inherit;
+}
+
+#tickets {
+  width: 15rem;
+}
+
+@media (min-width: 768px) {
+  #tickets {
+    width: 16rem;
+  }
+}</code></pre>
+
+  <div class="warn">
+    <div class="label">لا تتعجل هنا</div>
+    في هذه المحطة يمكن أن يبقى غلاف البطاقة مكرراً داخل <code>app.component.html</code>. الهدف الآن هو فصل المحتوى فقط. إزالة التكرار تأتي في المحطات التالية.
+  </div>
+
+  <pre><code>&lt;!-- app.component.html بعد إنشاء المكونات --&gt;
+&lt;app-header /&gt;
+
+&lt;main&gt;
+  &lt;div id="dashboard"&gt;
+    &lt;div class="dashboard-item"&gt;
+      &lt;article&gt;
+        &lt;header&gt;
+          &lt;img src="status.png" alt="A signal symbol" /&gt;
+          &lt;h2&gt;Server Status&lt;/h2&gt;
+        &lt;/header&gt;
+        &lt;app-server-status /&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+
+    &lt;div class="dashboard-item"&gt;
+      &lt;article&gt;
+        &lt;header&gt;
+          &lt;img src="globe.png" alt="A globe" /&gt;
+          &lt;h2&gt;Traffic&lt;/h2&gt;
+        &lt;/header&gt;
+        &lt;app-traffic /&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+
+    &lt;div class="dashboard-item"&gt;
+      &lt;article&gt;
+        &lt;header&gt;
+          &lt;img src="list.png" alt="A list of items" /&gt;
+          &lt;h2&gt;Support Tickets&lt;/h2&gt;
+        &lt;/header&gt;
+        &lt;div id="tickets"&gt;
+          &lt;app-tickets /&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/main&gt;</code></pre>
+
+  <pre><code>// app.component.ts
+import { Component } from '@angular/core';
+import { HeaderComponent } from './header/header.component';
+import { ServerStatusComponent } from './server-status/server-status.component';
+import { TrafficComponent } from './traffic/traffic.component';
+import { TicketsComponent } from './tickets/tickets.component';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [
+    HeaderComponent,
+    ServerStatusComponent,
+    TrafficComponent,
+    TicketsComponent,
+  ],
+  templateUrl: './app.component.html',
+})
+export class AppComponent {}</code></pre>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    الواجهة تعمل، والمخطط يظهر، ونموذج التذاكر ظهر بدل Todo. إذا ظهر خطأ من نوع المكوّن غير معروف، فالمكوّن غير موجود في <code>imports</code>.
+  </div>
+
+  <div class="exercise">
+    <div class="label">تمرين الطلاب</div>
+    <ol>
+      <li>أنشئ المكونات الأربعة.</li>
+      <li>انقل القوالب والمنطق.</li>
+      <li>أظهر نموذج التذاكر.</li>
+      <li>لا تحذف غلاف البطاقة بعد.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">2</span> Signal Inputs</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    جعل المكوّن يستقبل بيانات من الخارج بدل تثبيتها داخله، باستخدام <code>input()</code> وليس الخاصية العادية. هنا نبني غلاف البطاقة المشترك.
+  </div>
+
+  <h3>لماذا نحتاج Input؟</h3>
+  <p>
+    البطاقات الثلاث لها نفس الشكل: إطار، صورة، عنوان. المختلف هو مسار الصورة ونص العنوان.
+    إذا أنشأنا <code>DashboardItemComponent</code> وكتبنا داخله صورة ثابتة، فسنحتاج ثلاث نسخ.
+    الحل: المكوّن يستقبل القيم عبر Signal Input: <code>input.required()</code>.
+  </p>
+  <p>
+    الـ Signal Input يشبه الـ Signal العادي في القراءة: في القالب نكتب <code>title()</code> وليس <code>title</code>.
+    الفرق أنه لا يُنشأ بقيمة داخلية، بل تصل قيمته من المكوّن الأب.
+  </p>
+
+  <pre><code>ng generate component dashboard-item --skip-tests</code></pre>
+
+  <pre><code>// dashboard-item.component.ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-dashboard-item',
+  standalone: true,
+  templateUrl: './dashboard-item.component.html',
+})
+export class DashboardItemComponent {
+  image = input.required&lt;{ src: string; alt: string }&gt;();
+  title = input.required&lt;string&gt;();
+}</code></pre>
+
+  <pre><code>&lt;!-- dashboard-item.component.html — نسخة أولى قبل إسقاط المحتوى --&gt;
+&lt;div class="dashboard-item"&gt;
+  &lt;article&gt;
+    &lt;header&gt;
+      &lt;img [src]="image().src" [alt]="image().alt" /&gt;
+      &lt;h2&gt;{{ title() }}&lt;/h2&gt;
+    &lt;/header&gt;
+    &lt;p&gt;المحتوى سيأتي لاحقاً&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre>
+
+  <p>الاستخدام في الصفحة الأم:</p>
+  <pre><code>&lt;app-dashboard-item
+  [image]="{ src: 'status.png', alt: 'A signal symbol' }"
+  [title]="'Server Status'"
+/&gt;</code></pre>
+
+  <h3>ماذا تعني الأقواس؟</h3>
+  <table>
+    <thead>
+      <tr><th>الكتابة</th><th>المعنى</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>title="Server Status"</code></td><td>نص ثابت يُمرَّر كما هو</td></tr>
+      <tr><td><code>[title]="'Server Status'"</code></td><td>ربط خاصية: Angular يقيّم التعبير داخل الأقواس</td></tr>
+      <tr><td><code>[image]="{ src: 'status.png', alt: '...' }"</code></td><td>تمرير كائن وليس نصاً</td></tr>
+      <tr><td><code>[src]="image().src"</code></td><td>داخل المكوّن: اقرأ Signal Input ثم خذ منه مسار الصورة</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <div class="label">ملاحظة للمدرب</div>
+    في هذه النسخة الأولى البطاقة تستقبل العنوان والصورة فقط، والمحتوى الداخلي ما زال ثابتاً. هذا مقصود. الطلاب يجب أن يشعروا بالنقص: الغلاف صار مشتركاً، لكن جسم البطاقة لم يعد قابلاً للتغيير. هذا النقص هو مدخل محطة <code>ng-content</code>.
+  </div>
+
+  <h3>يمكن أيضاً تمرير الحالة إلى Server Status</h3>
+  <p>إذا أردنا أن تبقى <code>currentStatus</code> في المكوّن الأب كـ Signal:</p>
+  <pre><code>// app.component.ts
+currentStatus = signal('online');</code></pre>
+  <pre><code>// server-status.component.ts
+import { Component, input } from '@angular/core';
+
+export class ServerStatusComponent {
+  currentStatus = input.required&lt;string&gt;();
+}</code></pre>
+  <pre><code>&lt;!-- الأب يمرر قيمة الـ Signal --&gt;
+&lt;app-server-status [currentStatus]="currentStatus()" /&gt;
+
+&lt;!-- الابن يقرأ الـ Input كـ Signal --&gt;
+@if (currentStatus() === 'online') {
+  &lt;p&gt;Servers are online&lt;/p&gt;
+}</code></pre>
+  <p>
+    القاعدة التي يجب أن يحفظها الطالب:
+    <strong>Input ينقل بيانات من الأب إلى الابن.</strong>
+    ومع Signals: الأب يمرر القيمة، والابن يقرأها بـ <code>currentStatus()</code>.
+    أما شكل HTML الداخلي المختلف لكل بطاقة فلن يُحل بـ Input وحده.
+  </p>
+
+  <div class="note">
+    <div class="label">ملاحظة عن Angular 18</div>
+    في هذا المشروع <code>input()</code> و <code>input.required()</code> يعملان، وقد يظهر تنبيه أنهما Developer Preview.
+    هذا لا يمنع استخدامها في الدرس. القراءة في القالب تبقى دائماً بالأقواس.
+  </div>
+
+  <div class="warn">
+    <div class="label">خطأ شائع</div>
+    كتابة <code>image.src</code> أو <code>title</code> داخل القالب. مع Signal Inputs الصحيح هو <code>image().src</code> و <code>title()</code>.
+    وتأكد أيضاً أن الأب يمرر الخاصية فعلاً، لأن <code>input.required()</code> يرفض الاستخدام بدون قيمة.
+  </div>
+
+  <div class="exercise">
+    <div class="label">تمرين الطلاب</div>
+    <ol>
+      <li>أنشئ <code>DashboardItem</code>.</li>
+      <li>أضف <code>input.required()</code> للصورة وللعنوان.</li>
+      <li>اقرأ القيم في القالب بالأقواس: <code>image()</code> و <code>title()</code>.</li>
+      <li>استبدل البطاقات الثلاث بهذا المكوّن.</li>
+      <li>غيّر عنوان بطاقة واحدة من الأب وتأكد أن التغيير يظهر.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">3</span> Attribute Selector</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    إنشاء مكوّن زر يُستخدم كخاصية على وسم موجود، وليس كوسم جديد.
+  </div>
+
+  <h3>الفرق الذي يجب توضيحه على السبورة</h3>
+  <table>
+    <thead>
+      <tr><th>نوع المحدد</th><th>مثال</th><th>طريقة الاستخدام</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Element Selector</td><td><code>app-header</code></td><td><code>&lt;app-header /&gt;</code></td></tr>
+      <tr><td>Attribute Selector</td><td><code>button[appButton]</code></td><td><code>&lt;button appButton&gt;...&lt;/button&gt;</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    زر Logout وزر Submit عنصران أصليان من نوع <code>button</code>.
+    تنسيق المشروع الحالي مكتوب على المحدد <code>button</code> في <code>styles.css</code>.
+    إذا أنشأنا <code>&lt;app-button&gt;</code> فسنفقد سلوك الزر الأصلي، ولن يطبق CSS الحالي تلقائياً.
+    لذلك نستخدم Attribute Selector: العنصر يبقى زراً، والمكوّن يضيف عليه سلوكاً أو بنية.
+  </p>
+
+  <pre><code>ng generate component shared/button --skip-tests</code></pre>
+
+  <pre><code>// button.component.ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'button[appButton]',
+  standalone: true,
+  templateUrl: './button.component.html',
+})
+export class ButtonComponent {}</code></pre>
+
+  <p>في هذه المحطة اجعل القالب يعرض النص كما هو مؤقتاً، أو اترك زراً بسيطاً:</p>
+  <pre><code>&lt;!-- نسخة مؤقتة قبل ng-content --&gt;
+Logout</code></pre>
+  <p class="small">هذه النسخة سيئة عمداً: الزر صار يعرض Logout حتى لو استخدمناه في Submit. هذا يوضح لماذا نحتاج إسقاط المحتوى في المحطة التالية.</p>
+
+  <p>الاستخدام:</p>
+  <pre><code>&lt;!-- header.component.html --&gt;
+&lt;button appButton&gt;
+  Logout
+&lt;/button&gt;</code></pre>
+
+  <p>ولا تنسَ استيراد المكوّن داخل <code>HeaderComponent</code> و <code>TicketsComponent</code>:</p>
+  <pre><code>imports: [ButtonComponent]</code></pre>
+
+  <div class="note">
+    <div class="label">لماذا المحدد هو button[appButton] وليس [appButton] فقط؟</div>
+    لأننا نريد أن يعمل المكوّن على عنصر الزر تحديداً. هكذا يبقى العنصر دلالياً زراً، ويستمر تطبيق قواعد CSS المكتوبة على <code>button</code>.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    الزر ما زال بنفس اللون البنفسجي. إذا اختفى التنسيق، فالمحدد حوّل الزر إلى عنصر آخر أو أُزيل وسم <code>button</code>.
+  </div>
+
+  <div class="exercise">
+    <div class="label">تمرين الطلاب</div>
+    <ol>
+      <li>أنشئ مكوّن الزر بمحدد خاصية.</li>
+      <li>طبّقه على Logout وعلى Submit.</li>
+      <li>لاحظ المشكلة: النص ثابت ولا يتغير حسب مكان الاستخدام.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">4</span> إسقاط المحتوى عبر ng-content</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    أن يستقبل المكوّن HTML من الأب ويعرضه في مكان يحدده هو. هذه هي فكرة Content Projection.
+  </div>
+
+  <h3>المشكلة بعد المحطة السابقة</h3>
+  <p>
+    <code>ButtonComponent</code> لا يعرف هل النص Logout أم Submit.
+    و <code>DashboardItemComponent</code> لا يعرف هل الجسم حالة خادم أم مخطط أم نموذج.
+    Input مناسب للقيم الصغيرة مثل نص أو رقم أو كائن. أما عندما نريد تمرير واجهة كاملة، نستخدم <code>ng-content</code>.
+  </p>
+
+  <h3>الفكرة بجملة واحدة</h3>
+  <p>
+    ما يكتبه الأب بين وسمي المكوّن لا يضيع. Angular يسقطه في المكان الذي وضعنا فيه <code>&lt;ng-content /&gt;</code>.
+  </p>
+
+  <pre><code>&lt;!-- button.component.html --&gt;
+&lt;ng-content /&gt;</code></pre>
+
+  <pre><code>&lt;!-- الاستخدام --&gt;
+&lt;button appButton&gt;
+  &lt;span&gt;Logout&lt;/span&gt;
+  &lt;span class="icon"&gt;→&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+
+  <p>ما يحدث فعلياً:</p>
+  <ol>
+    <li>الأب يكتب المحتوى داخل الزر.</li>
+    <li>المكوّن لا يعيد كتابة هذا المحتوى.</li>
+    <li><code>ng-content</code> يقول: ضع هنا ما أرسله الأب.</li>
+  </ol>
+
+  <div class="note">
+    <div class="label">مصطلحان يجب تثبيتهما</div>
+    <p><strong>View:</strong> ما يكتبه المكوّن داخل قالبه هو.</p>
+    <p><strong>Content:</strong> ما يضعه الأب بين وسمي المكوّن.</p>
+    <p><code>ng-content</code> هو الجسر بينهما.</p>
+  </div>
+
+  <h3>تطبيق نفس الفكرة على البطاقة</h3>
+  <pre><code>&lt;!-- dashboard-item.component.html --&gt;
+&lt;div class="dashboard-item"&gt;
+  &lt;article&gt;
+    &lt;header&gt;
+      &lt;img [src]="image().src" [alt]="image().alt" /&gt;
+      &lt;h2&gt;{{ title() }}&lt;/h2&gt;
+    &lt;/header&gt;
+    &lt;ng-content /&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre>
+
+  <pre><code>&lt;app-dashboard-item
+  [image]="{ src: 'status.png', alt: 'A signal symbol' }"
+  title="Server Status"
+&gt;
+  &lt;app-server-status /&gt;
+&lt;/app-dashboard-item&gt;
+
+&lt;app-dashboard-item
+  [image]="{ src: 'globe.png', alt: 'A globe' }"
+  title="Traffic"
+&gt;
+  &lt;app-traffic /&gt;
+&lt;/app-dashboard-item&gt;
+
+&lt;app-dashboard-item
+  [image]="{ src: 'list.png', alt: 'A list of items' }"
+  title="Support Tickets"
+&gt;
+  &lt;app-tickets /&gt;
+&lt;/app-dashboard-item&gt;</code></pre>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    البطاقات الثلاث عادت بمحتواها الصحيح، وزر Logout يعرض النص والسهم، وزر Submit يعرض Submit والسهم. غلاف البطاقة لم يعد مكرراً في الصفحة الأم.
+  </div>
+
+  <div class="warn">
+    <div class="label">خطأ شائع</div>
+    وضع المحتوى داخل قالب الابن بدل وضعه بين وسمي المكوّن في الأب. إذا لم يظهر المحتوى، ابحث أولاً عن غياب <code>ng-content</code>، ثم عن نسيان وضع المحتوى بين الوسمين.
+  </div>
+
+  <div class="exercise">
+    <div class="label">تمرين الطلاب</div>
+    <ol>
+      <li>اجعل الزر يعرض أي محتوى يصله.</li>
+      <li>اجعل البطاقة تعرض جسمها عبر <code>ng-content</code>.</li>
+      <li>أبقِ الصورة والعنوان كـ Signal Inputs في هذه المرحلة، مع قراءتهما بالأقواس.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">5</span> أكثر من ng-content</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    فهم حدود الفتحة الواحدة، ولماذا نحتاج أكثر من مكان لإسقاط المحتوى.
+  </div>
+
+  <h3>متى لا تكفي فتحة واحدة؟</h3>
+  <p>انظر إلى زر Logout في الصورة:</p>
+  <pre><code>&lt;button&gt;
+  &lt;span&gt;Logout&lt;/span&gt;
+  &lt;span class="icon"&gt;→&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+  <p>
+    النص في جهة، والأيقونة في جهة أخرى، وبينهما تنسيق خاص.
+    البطاقة أيضاً لها منطقتان: رأس فيه صورة وعنوان، وجسم فيه المحتوى.
+    فتحة واحدة تضع كل شيء في مكان واحد. نحن نحتاج مكانين أو أكثر.
+  </p>
+
+  <h3>التجربة التي يجب أن ينفذها الطلاب بأنفسهم</h3>
+  <p>اطلب منهم كتابة هذا القالب في البطاقة:</p>
+  <pre><code>&lt;div class="dashboard-item"&gt;
+  &lt;article&gt;
+    &lt;header&gt;
+      &lt;ng-content /&gt;
+    &lt;/header&gt;
+    &lt;ng-content /&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre>
+
+  <div class="warn">
+    <div class="label">النتيجة المتوقعة في Angular الحديث</div>
+    المحتوى لن يتوزع تلقائياً على الفتحتين. العنصر المُسقَط يُستخدم مرة واحدة فقط.
+    إذا وُجد أكثر من <code>ng-content</code> بلا <code>select</code>، فإن الفتحة الأولى غير المحددة تلتقط المحتوى، والفتحات التالية بلا تحديد تبقى فارغة.
+    بعض الشروحات القديمة تقول إن المحتوى يتكرر. في هذا المشروع علّم السلوك الحالي: المحتوى لا يُنسخ، بل يذهب إلى فتحة واحدة.
+  </div>
+
+  <p>نفس التجربة على الزر:</p>
+  <pre><code>&lt;!-- button.component.html — تجربة فاشلة مقصودة --&gt;
+&lt;ng-content /&gt;
+&lt;span class="icon"&gt;
+  &lt;ng-content /&gt;
+&lt;/span&gt;</code></pre>
+  <p>
+    النص والسهم سيظهران معاً في الفتحة الأولى، ولن ينفصل السهم داخل <code>span.icon</code>.
+    هنا يتضح للطلاب أن تعدد الفتحات وحده لا يكفي. نحتاج طريقة تقول: هذا الجزء يذهب هنا، وذاك الجزء يذهب هناك.
+  </p>
+
+  <div class="teacher">
+    <div class="label">طريقة الشرح</div>
+    لا تنتقل فوراً إلى الحل. دع الطلاب يروا الفشل. اسأل: لماذا لم يذهب السهم إلى الأيقونة؟ ثم قدّم كلمة <code>select</code> كعنوان للمحطة التالية.
+  </div>
+
+  <div class="exercise">
+    <div class="label">تمرين الطلاب</div>
+    <ol>
+      <li>ضع فتحتي <code>ng-content</code> في البطاقة بدون <code>select</code>.</li>
+      <li>راقب أين ظهر المحتوى.</li>
+      <li>اكتب بجملة واحدة سبب الحاجة إلى تحديد كل فتحة.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">6</span> select: توزيع المحتوى على فتحات متعددة</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    استخدام <code>select</code> لاختيار أي جزء من محتوى الأب يذهب إلى أي فتحة.
+  </div>
+
+  <h3>القاعدة</h3>
+  <p>
+    <code>select</code> يستقبل محدد CSS: اسم وسم، أو خاصية، أو class، أو <code>:not</code>.
+    كل عنصر من محتوى الأب يُقارن بهذه المحددات. أول فتحة مطابقة تأخذه. العنصر الواحد لا يظهر في فتحتين.
+  </p>
+
+  <h3>تطبيق على زر Logout وزر Submit</h3>
+  <pre><code>&lt;!-- button.component.html --&gt;
+&lt;ng-content select=":not(.icon)" /&gt;
+&lt;span class="icon"&gt;
+  &lt;ng-content select=".icon" /&gt;
+&lt;/span&gt;</code></pre>
+
+  <pre><code>&lt;!-- header.component.html --&gt;
+&lt;button appButton&gt;
+  &lt;span&gt;Logout&lt;/span&gt;
+  &lt;span class="icon"&gt;→&lt;/span&gt;
+&lt;/button&gt;
+
+&lt;!-- tickets.component.html --&gt;
+&lt;button appButton type="submit"&gt;
+  &lt;span&gt;Submit&lt;/span&gt;
+  &lt;span class="icon"&gt;→&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+
+  <p>ماذا يحدث؟</p>
+  <ul>
+    <li>العنصر ذو الصنف <code>icon</code> يذهب إلى الفتحة الثانية داخل <code>span.icon</code>.</li>
+    <li>باقي المحتوى يذهب إلى الفتحة الأولى.</li>
+    <li>المكوّن يملك شكل الزر، والأب يملك النص والأيقونة.</li>
+  </ul>
+
+  <div class="note">
+    <div class="label">تحسين اختياري للزر</div>
+    يمكن جعل الأيقونة جزءاً من قالب الزر نفسه إذا كانت دائماً سهماً. لكن إذا أردنا أن يمرر الأب أيقونة مختلفة، فالإسقاط عبر <code>select</code> هو الأنسب.
+  </div>
+
+  <h3>تطبيق على رأس البطاقة وجسمها</h3>
+  <p>الآن ننقل الصورة والعنوان من Inputs إلى محتوى مُسقط، حتى يصبح رأس البطاقة مرناً بالكامل:</p>
+  <pre><code>// dashboard-item.component.ts
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-dashboard-item',
+  standalone: true,
+  templateUrl: './dashboard-item.component.html',
+})
+export class DashboardItemComponent {}</code></pre>
+
+  <pre><code>&lt;!-- dashboard-item.component.html --&gt;
+&lt;div class="dashboard-item"&gt;
+  &lt;article&gt;
+    &lt;header&gt;
+      &lt;ng-content select="[card-header]" /&gt;
+    &lt;/header&gt;
+    &lt;ng-content /&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre>
+
+  <pre><code>&lt;app-dashboard-item&gt;
+  &lt;div card-header&gt;
+    &lt;img src="status.png" alt="A signal symbol" /&gt;
+    &lt;h2&gt;Server Status&lt;/h2&gt;
+  &lt;/div&gt;
+  &lt;app-server-status /&gt;
+&lt;/app-dashboard-item&gt;
+
+&lt;app-dashboard-item&gt;
+  &lt;div card-header&gt;
+    &lt;img src="globe.png" alt="A globe" /&gt;
+    &lt;h2&gt;Traffic&lt;/h2&gt;
+  &lt;/div&gt;
+  &lt;app-traffic /&gt;
+&lt;/app-dashboard-item&gt;
+
+&lt;app-dashboard-item&gt;
+  &lt;div card-header&gt;
+    &lt;img src="list.png" alt="A list of items" /&gt;
+    &lt;h2&gt;Support Tickets&lt;/h2&gt;
+  &lt;/div&gt;
+  &lt;app-tickets /&gt;
+&lt;/app-dashboard-item&gt;</code></pre>
+
+  <h3>كيف تقرأ القالب؟</h3>
+  <ol>
+    <li><code>select="[card-header]"</code> يلتقط أي عنصر عليه الخاصية <code>card-header</code>.</li>
+    <li><code>&lt;ng-content /&gt;</code> بلا select يلتقط كل ما لم يُلتقط في فتحة أخرى. لذلك يذهب جسم البطاقة إلى هنا.</li>
+    <li>إذا حذفنا الفتحة العامة، فأي محتوى غير مطابق لن يظهر.</li>
+  </ol>
+
+  <div class="warn">
+    <div class="label">قيود يجب ذكرها</div>
+    <ul>
+      <li><code>select</code> يرى الخصائص الثابتة فقط. الربط الديناميكي مثل <code>[class.icon]="true"</code> لا يُستخدم للمطابقة.</li>
+      <li>لا تضع <code>ng-content</code> داخل <code>@if</code> أو <code>@for</code>. Angular ينشئ المحتوى المُسقط حتى لو كانت الفتحة مخفية.</li>
+      <li>المحتوى المُسقط يبقى تابعاً للمكوّن الأب من ناحية البيانات والـ Dependency Injection.</li>
+    </ul>
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    رأس كل بطاقة يظهر في الأعلى، والجسم يظهر تحته. سهم الزر يتحرك عند التحويم كما في CSS الحالي. إذا ظهر العنوان داخل الجسم، فالخاصية <code>card-header</code> غير مكتوبة أو مكتوبة بشكل مختلف عن <code>select</code>.
+  </div>
+
+  <div class="exercise">
+    <div class="label">تمرين الطلاب</div>
+    <ol>
+      <li>وزّع محتوى الزر إلى نص وأيقونة.</li>
+      <li>وزّع محتوى البطاقة إلى رأس وجسم.</li>
+      <li>احذف Inputs الصورة والعنوان بعد نجاح الإسقاط.</li>
+      <li>غيّر عنوان بطاقة واحدة من الصفحة الأم وتأكد أن الغلاف لم يعد يعرف العناوين مسبقاً.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">7</span> ng-container و ngProjectAs</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    إسقاط مجموعة عناصر في فتحة واحدة من غير إضافة غلاف زائد في الصفحة، ثم إعطاء هذا الغلاف اسماً يفهمه <code>select</code>.
+  </div>
+
+  <h3>المشكلة التي تظهر بعد select</h3>
+  <p>
+    في المحطة السابقة وضعنا رأس البطاقة داخل <code>&lt;div card-header&gt;</code>.
+    هذا يعمل، لكنه يضيف عنصراً زائداً في الصفحة. أحياناً نريد إرسال الصورة والعنوان مباشرة:
+  </p>
+  <pre><code>&lt;app-dashboard-item&gt;
+  &lt;img src="status.png" alt="A signal symbol" /&gt;
+  &lt;h2&gt;Server Status&lt;/h2&gt;
+  &lt;app-server-status /&gt;
+&lt;/app-dashboard-item&gt;</code></pre>
+  <p>
+    هنا العنصران منفصلان. إذا كتبنا <code>select="img, h2"</code> فقد يعمل في هذه الحالة، لكنه يصبح هشاً إذا تغيّر شكل الرأس لاحقاً.
+    ونحن نريد أن نقول: هذه المجموعة كلها تخص فتحة الرأس.
+  </p>
+
+  <h3>لماذا لا نستخدم div دائماً؟</h3>
+  <p>
+    <code>div</code> عنصر حقيقي يظهر في DOM. قد يكسر تنسيق flex الموجود على <code>.dashboard-item header</code>، لأن الصورة والعنوان لن يعودا ابنين مباشرين للرأس.
+  </p>
+
+  <h3>الحل الأول: ng-container</h3>
+  <p>
+    <code>ng-container</code> غلاف منطقي. يجمع العناصر، ثم يختفي من الصفحة النهائية. لا يضيف عقدة HTML.
+  </p>
+  <pre><code>&lt;ng-container&gt;
+  &lt;img src="status.png" alt="A signal symbol" /&gt;
+  &lt;h2&gt;Server Status&lt;/h2&gt;
+&lt;/ng-container&gt;</code></pre>
+  <p>
+    لكن <code>ng-container</code> وحده لا يطابق <code>select="[card-header]"</code>، لأنه بلا الخاصية المطلوبة.
+    وإذا وضعنا الخاصية على عناصر داخلية متفرقة، فكل عنصر سيُعامل وحده.
+  </p>
+
+  <h3>الحل الكامل: ngProjectAs</h3>
+  <p>
+    <code>ngProjectAs</code> يخبر Angular: عامل هذا العنصر كما لو كان مطابقاً لهذا المحدد، حتى لو كان اسمه الحقيقي مختلفاً.
+    القيمة يجب أن تكون ثابتة، ولا يجوز ربطها بتعبير ديناميكي.
+  </p>
+
+  <pre><code>&lt;!-- dashboard-item.component.html --&gt;
+&lt;div class="dashboard-item"&gt;
+  &lt;article&gt;
+    &lt;header&gt;
+      &lt;ng-content select="[card-header]" /&gt;
+    &lt;/header&gt;
+    &lt;ng-content /&gt;
+  &lt;/article&gt;
+&lt;/div&gt;</code></pre>
+
+  <pre><code>&lt;!-- app.component.html --&gt;
+&lt;app-header /&gt;
+
+&lt;main&gt;
+  &lt;div id="dashboard"&gt;
+    &lt;app-dashboard-item&gt;
+      &lt;ng-container ngProjectAs="[card-header]"&gt;
+        &lt;img src="status.png" alt="A signal symbol" /&gt;
+        &lt;h2&gt;Server Status&lt;/h2&gt;
+      &lt;/ng-container&gt;
+      &lt;app-server-status /&gt;
+    &lt;/app-dashboard-item&gt;
+
+    &lt;app-dashboard-item&gt;
+      &lt;ng-container ngProjectAs="[card-header]"&gt;
+        &lt;img src="globe.png" alt="A globe" /&gt;
+        &lt;h2&gt;Traffic&lt;/h2&gt;
+      &lt;/ng-container&gt;
+      &lt;app-traffic /&gt;
+    &lt;/app-dashboard-item&gt;
+
+    &lt;app-dashboard-item&gt;
+      &lt;ng-container ngProjectAs="[card-header]"&gt;
+        &lt;img src="list.png" alt="A list of items" /&gt;
+        &lt;h2&gt;Support Tickets&lt;/h2&gt;
+      &lt;/ng-container&gt;
+      &lt;app-tickets /&gt;
+    &lt;/app-dashboard-item&gt;
+  &lt;/div&gt;
+&lt;/main&gt;</code></pre>
+
+  <h3>ماذا يرى المتصفح بعد الرسم؟</h3>
+  <p>
+    <code>ng-container</code> لا يظهر. الصورة والعنوان يصبحان داخل <code>header</code> الخاص بالبطاقة، وشكل flex يبقى سليماً.
+    Angular استخدم <code>ngProjectAs</code> فقط أثناء اختيار الفتحة، ثم أسقط الأبناء في المكان الصحيح.
+  </p>
+
+  <h3>مثال ثانٍ على الزر</h3>
+  <p>إذا أراد الطالب تمرير النص والأيقونة داخل حاوية واحدة:</p>
+  <pre><code>&lt;button appButton&gt;
+  &lt;ng-container ngProjectAs=":not(.icon)"&gt;
+    &lt;span&gt;Logout&lt;/span&gt;
+  &lt;/ng-container&gt;
+  &lt;span class="icon"&gt;→&lt;/span&gt;
+&lt;/button&gt;</code></pre>
+  <p class="small">هذا المثال للتوضيح. في الزر الحالي يكفي وضع العنصرين مباشرة لأن كل واحد يطابق فتحة مختلفة.</p>
+
+  <div class="note">
+    <div class="label">متى نستخدم كل أداة؟</div>
+    <table>
+      <thead>
+        <tr><th>الحاجة</th><th>الأداة</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>حالة داخل المكوّن</td><td><code>signal()</code></td></tr>
+        <tr><td>قيمة مشتقة من حالة أخرى</td><td><code>computed()</code></td></tr>
+        <tr><td>تمرير قيمة صغيرة من الأب</td><td><code>input()</code> أو <code>input.required()</code></td></tr>
+        <tr><td>تمرير محتوى واحد إلى مكان واحد</td><td><code>ng-content</code></td></tr>
+        <tr><td>توزيع المحتوى على أكثر من مكان</td><td><code>ng-content select="..."</code></td></tr>
+        <tr><td>تجميع عناصر بلا غلاف ظاهر</td><td><code>ng-container</code></td></tr>
+        <tr><td>جعل عنصر أو حاوية تطابق فتحة باسم مختلف</td><td><code>ngProjectAs</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق نهائية للواجهة</div>
+    <ul>
+      <li>الرأس فيه الشعار و Home و Management و Logout مع السهم.</li>
+      <li>ثلاث بطاقات بنفس الشكل.</li>
+      <li>Server Status يعرض أن الأنظمة تعمل.</li>
+      <li>Traffic يعرض مخطط آخر 7 أيام.</li>
+      <li>Support Tickets يعرض Title و Request و Submit.</li>
+      <li>لا يوجد غلاف <code>div card-header</code> زائد إذا استخدمنا <code>ngProjectAs</code>.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="page">
+  <h2>الكود النهائي بعد إكمال المسار</h2>
+  <p>هذه النسخة للمراجعة بعد أن ينفّذ الطالب المحطات بنفسه. لا توزعها في بداية الحصة.</p>
+
+  <h3>app.component.ts</h3>
+  <pre><code>import { Component } from '@angular/core';
+import { HeaderComponent } from './header/header.component';
+import { DashboardItemComponent } from './dashboard-item/dashboard-item.component';
+import { ServerStatusComponent } from './server-status/server-status.component';
+import { TrafficComponent } from './traffic/traffic.component';
+import { TicketsComponent } from './tickets/tickets.component';
+
+@Component({
+  selector: 'app-root',
+  standalone: true,
+  imports: [
+    HeaderComponent,
+    DashboardItemComponent,
+    ServerStatusComponent,
+    TrafficComponent,
+    TicketsComponent,
+  ],
+  templateUrl: './app.component.html',
+})
+export class AppComponent {}</code></pre>
+
+  <h3>header.component.ts</h3>
+  <pre><code>import { Component } from '@angular/core';
+import { ButtonComponent } from '../shared/button/button.component';
+
+@Component({
+  selector: 'app-header',
+  standalone: true,
+  imports: [ButtonComponent],
+  templateUrl: './header.component.html',
+})
+export class HeaderComponent {}</code></pre>
+
+  <h3>header.component.html</h3>
+  <pre><code>&lt;header&gt;
+  &lt;div id="logo"&gt;
+    &lt;img src="logo.png" alt="Website logo, a server" /&gt;
+  &lt;/div&gt;
+
+  &lt;nav&gt;
+    &lt;ul&gt;
+      &lt;li&gt;&lt;a href="/"&gt;Home&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;&lt;a href="/"&gt;Management&lt;/a&gt;&lt;/li&gt;
+      &lt;li&gt;
+        &lt;button appButton&gt;
+          &lt;span&gt;Logout&lt;/span&gt;
+          &lt;span class="icon"&gt;→&lt;/span&gt;
+        &lt;/button&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;</code></pre>
+
+  <h3>button.component.ts</h3>
+  <pre><code>import { Component } from '@angular/core';
+
+@Component({
+  selector: 'button[appButton]',
+  standalone: true,
+  templateUrl: './button.component.html',
+})
+export class ButtonComponent {}</code></pre>
+
+  <h3>button.component.html</h3>
+  <pre><code>&lt;ng-content select=":not(.icon)" /&gt;
+&lt;span class="icon"&gt;
+  &lt;ng-content select=".icon" /&gt;
+&lt;/span&gt;</code></pre>
+
+  <h3>tickets.component.ts</h3>
+  <pre><code>import { Component } from '@angular/core';
+import { ButtonComponent } from '../shared/button/button.component';
+
+@Component({
+  selector: 'app-tickets',
+  standalone: true,
+  imports: [ButtonComponent],
+  templateUrl: './tickets.component.html',
+})
+export class TicketsComponent {}</code></pre>
+
+  <h3>server-status.component.ts</h3>
+  <pre><code>import { Component, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-server-status',
+  standalone: true,
+  templateUrl: './server-status.component.html',
+})
+export class ServerStatusComponent {
+  currentStatus = signal('online');
+}</code></pre>
+
+  <h3>traffic.component.ts</h3>
+  <pre><code>import { Component, computed, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-traffic',
+  standalone: true,
+  templateUrl: './traffic.component.html',
+})
+export class TrafficComponent {
+  dummyTrafficData = signal([
+    { id: 'd1', value: 433 },
+    { id: 'd2', value: 260 },
+    { id: 'd3', value: 290 },
+    { id: 'd4', value: 410 },
+    { id: 'd5', value: 397 },
+    { id: 'd6', value: 488 },
+    { id: 'd7', value: 589 },
+  ]);
+
+  maxTraffic = computed(() =&gt;
+    Math.max(...this.dummyTrafficData().map((data) =&gt; data.value))
+  );
+}</code></pre>
+  <p>في القوالب تُقرأ هذه القيم بالأقواس: <code>currentStatus()</code> و <code>dummyTrafficData()</code> و <code>maxTraffic()</code>.</p>
+</section>
+
+<section class="page">
+  <h2>أخطاء شائعة وكيف يكتشفها المدرب بسرعة</h2>
+  <table>
+    <thead>
+      <tr><th>العَرَض</th><th>السبب الغالب</th><th>العلاج</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>المكوّن غير معروف</td>
+        <td>نسيان <code>imports</code> في المكوّن المستخدِم</td>
+        <td>أضف المكوّن إلى مصفوفة <code>imports</code></td>
+      </tr>
+      <tr>
+        <td>البطاقة فارغة من الداخل</td>
+        <td>نسيان <code>ng-content</code> أو وضع المحتوى خارج وسمي البطاقة</td>
+        <td>ضع المحتوى بين <code>&lt;app-dashboard-item&gt;</code> ووسم الإغلاق</td>
+      </tr>
+      <tr>
+        <td>العنوان ظهر في جسم البطاقة</td>
+        <td>عدم تطابق <code>select</code> مع الخاصية المكتوبة</td>
+        <td>وحّد الاسم: <code>card-header</code> في الطرفين</td>
+      </tr>
+      <tr>
+        <td>اختفى تنسيق الزر</td>
+        <td>استخدام وسم مكوّن بدل <code>button[appButton]</code></td>
+        <td>أبقِ عنصر <code>button</code> وأضف الخاصية <code>appButton</code></td>
+      </tr>
+      <tr>
+        <td>الصورة والعنوان لم يعودا في صف واحد</td>
+        <td>غلاف <code>div</code> كسر تنسيق flex</td>
+        <td>استخدم <code>ng-container</code> مع <code>ngProjectAs</code></td>
+      </tr>
+      <tr>
+        <td>المحتوى لم يدخل الفتحة رغم وجود الخاصية</td>
+        <td>الخاصية رُبطت ديناميكياً أو وُضعت داخل <code>@if</code> متعدد الجذور</td>
+        <td>اجعل الخاصية ثابتة، أو غلّف المحتوى بـ <code>ng-container ngProjectAs</code></td>
+      </tr>
+      <tr>
+        <td>الزر يعرض Logout في كل مكان</td>
+        <td>النص مكتوب داخل قالب الزر بدل إسقاطه</td>
+        <td>استخدم <code>ng-content</code></td>
+      </tr>
+      <tr>
+        <td>النص أو المخطط لا يظهر بعد التحويل</td>
+        <td>قراءة Signal في القالب بدون أقواس</td>
+        <td>اكتب <code>currentStatus()</code> و <code>dummyTrafficData()</code> و <code>title()</code></td>
+      </tr>
+      <tr>
+        <td>خطأ مطلوب Input غير ممرَّر</td>
+        <td>استخدام <code>input.required()</code> بدون ربط من الأب</td>
+        <td>مرّر القيمة من الأب مثل <code>[title]="'Traffic'"</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>أسئلة مراجعة للطلاب</h2>
+  <ol>
+    <li>ما الفرق بين View و Content في مكوّن Angular؟</li>
+    <li>لماذا نقرأ الـ Signal في القالب بكتابة <code>currentStatus()</code> وليس <code>currentStatus</code>؟</li>
+    <li>ما الفرق بين <code>signal()</code> و <code>computed()</code> و <code>input.required()</code>؟</li>
+    <li>متى نستخدم Signal Input ومتى نستخدم <code>ng-content</code>؟</li>
+    <li>لماذا كان Attribute Selector مناسباً لمكوّن الزر؟</li>
+    <li>ماذا يحدث إذا وضعنا فتحتي <code>ng-content</code> بلا <code>select</code>؟</li>
+    <li>ما وظيفة الفتحة التي بلا <code>select</code> عندما توجد فتحات أخرى محددة؟</li>
+    <li>لماذا قد يفسد <code>div</code> شكل رأس البطاقة؟</li>
+    <li>ما الذي يضيفه <code>ngProjectAs</code> فوق <code>ng-container</code>؟</li>
+    <li>لماذا لا نضع <code>ng-content</code> داخل <code>@if</code>؟</li>
+  </ol>
+
+  <h2>واجب منزلي</h2>
+  <div class="exercise">
+    <div class="label">المطلوب</div>
+    <ol>
+      <li>أعد بناء المسار كاملاً من المشروع الابتدائي دون النظر إلى الكود النهائي إلا عند الضرورة.</li>
+      <li>أضف بطاقة رابعة بعنوان مختلف ومحتوى مختلف باستخدام نفس <code>DashboardItem</code>.</li>
+      <li>اجعل زر Submit يعرض أيقونة مختلفة عن زر Logout، مع الإبقاء على نفس مكوّن الزر.</li>
+      <li>اكتب فقرة قصيرة تشرح فيها مسار وصول عنصر من الأب إلى فتحة محددة داخل الابن.</li>
+    </ol>
+  </div>
+
+  <h2>خلاصة المسار بجملة لكل محطة</h2>
+  <ol>
+    <li><strong>Signals:</strong> احفظ حالة المكوّن في <code>signal()</code> والقيم المشتقة في <code>computed()</code>.</li>
+    <li><strong>إنشاء المكونات:</strong> قسّم الصفحة حتى يصبح لكل جزء مسؤولية واضحة.</li>
+    <li><strong>Signal Inputs:</strong> مرّر القيم من الأب إلى الابن عبر <code>input.required()</code>.</li>
+    <li><strong>Attribute Selector:</strong> حوّل عنصراً موجوداً إلى مكوّن من غير تغيير نوعه.</li>
+    <li><strong>ng-content:</strong> مرّر HTML وليس قيمة فقط.</li>
+    <li><strong>فتحات متعددة:</strong> مكان واحد لا يكفي عندما يختلف موضع كل جزء.</li>
+    <li><strong>select:</strong> حدّد أي محتوى يدخل أي فتحة.</li>
+    <li><strong>ngProjectAs:</strong> اجعل مجموعة عناصر تطابق فتحة من غير غلاف ظاهر في الصفحة.</li>
+  </ol>
+
+  <div class="goal">
+    <div class="label">جملة الختام للحصة</div>
+    المكوّن الجيد لا يعرف كل تفاصيل من يستخدمه. هو يعرّف الشكل والمكان، ويحفظ حالته في Signals، ويستقبل البيانات عبر Signal Inputs، ويستقبل الواجهة عبر Content Projection.
+  </div>
+
+  <p class="footer-note">
+    هذا الدليل مبني على مشروع Angular 18 الابتدائي الخاص بلوحة التحكم، ويستخدم Signals في الحالة والمدخلات:
+    <code>signal()</code> و <code>computed()</code> و <code>input.required()</code>.
+    وفي Content Projection: الفتحات المتعددة تُختار عبر محددات CSS، والفتحة غير المحددة تلتقط الباقي، و <code>ngProjectAs</code> يقبل قيمة ثابتة فقط.
+  </p>
+</section>
+
+</body>
+</html>
