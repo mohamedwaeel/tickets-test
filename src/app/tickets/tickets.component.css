@@ -1,22 +1,26 @@
-form label {
-  display: block;
-  font-weight: 700;
-  margin-bottom: 0.35rem;
-  color: #3e3b3e;
-}
-form input,
-form textarea {
-  width: 100%;
-  padding: 0.45rem 0.55rem;
-  border: 1px solid #d0ccd4;
-  border-radius: 4px;
-  font: inherit;
-}
 #tickets {
   width: 15rem;
 }
 @media (min-width: 768px) {
   #tickets {
+    width: 16rem;
+  }
+}
+:host {
+  display: block;
+  width: 15rem;
+}
+
+form {
+  display: block;
+}
+
+p {
+  margin: 0 0 1rem 0;
+}
+
+@media (min-width: 768px) {
+  :host {
     width: 16rem;
   }
 }

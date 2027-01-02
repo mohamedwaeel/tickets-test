@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <title>دليل المدرب: مكونات Angular من الصفر إلى ngProjectAs</title>
+    <title>دليل المدرب: مكونات Angular من الصفر إلى ngOnInit</title>
   <style>
     @page {
       size: A4;
@@ -90,6 +90,9 @@
       page-break-inside: avoid;
     }
     .goal { background: #f3e9ff; border-right: 5px solid #691ebe; }
+    .write { background: #eefaf1; border-right: 5px solid #2f855a; }
+    .erase { background: #fdecec; border-right: 5px solid #c53030; }
+    .swap { background: #fff8e8; border-right: 5px solid #b7791f; }
     .note { background: #eef6ff; border-right: 5px solid #2b6cb0; }
     .warn { background: #fff4e8; border-right: 5px solid #c05621; }
     .exercise { background: #eefaf1; border-right: 5px solid #2f855a; }
@@ -163,11 +166,11 @@
 <section class="cover">
   <div>
     <div class="kicker">دليل عملي للمدرب والطلاب · Angular 18 · Standalone Components · Signals</div>
-    <h1>من صفحة واحدة<br/>إلى مكونات قابلة لإعادة الاستخدام</h1>
+    <h1>من صفحة واحدة<br/>إلى لوحة التحكم الكاملة</h1>
     <p class="subtitle">
-      شرح خطوة بخطوة لبناء لوحة التحكم الظاهرة في المشروع:
-      Signals، ثم إنشاء المكونات، ثم Signal Inputs، ثم Attribute Selector، ثم إسقاط المحتوى
-      عبر <span class="ltr">ng-content</span> و <span class="ltr">select</span> و <span class="ltr">ngProjectAs</span>.
+      شرح خطوة بخطوة على طريقة كورس Angular Complete Guide:
+      المكونات و Signals و Content Projection، ثم Control و Encapsulation و Host،
+      ثم Class Binding و setInterval و ngOnInit.
     </p>
     <div class="path">
       <span class="chip">٠ — Signals</span>
@@ -178,12 +181,17 @@
       <span class="chip">٥ — فتحات متعددة</span>
       <span class="chip">٦ — select</span>
       <span class="chip">٧ — ngProjectAs</span>
+      <span class="chip">٨ — Control</span>
+      <span class="chip">٩ — Encapsulation</span>
+      <span class="chip">١٠ — Host</span>
+      <span class="chip">١١ — Class Binding</span>
+      <span class="chip">١٢ — ngOnInit</span>
     </div>
   </div>
   <div class="meta">
     <p><strong>المشروع:</strong> cmp-deep-dive — لوحة تحكم فيها Header وثلاث بطاقات: Server Status و Traffic و Support Tickets.</p>
     <p><strong>طريقة الاستخدام:</strong> الطالب ينفّذ بنفسه. المدرب يشرح الفكرة، ثم يطلب كتابة الكود، ثم يراجع نقطة التحقق في نهاية كل محطة.</p>
-    <p style="margin:0"><strong>قاعدة الدرس:</strong> لا ننتقل إلى المحطة التالية قبل أن تعمل الواجهة كما كانت، حتى لو تغيّر تنظيم الملفات.</p>
+    <p style="margin:0"><strong>قاعدة الدرس:</strong> لا ننتقل إلى المحطة التالية قبل أن تعمل الواجهة كما كانت، حتى لو تغيّر تنظيم الملفات. في الجزء الثاني نمشي بنفس أسلوب الكورس: نكتب كوداً، نشرح لماذا، ثم نحذف النسخة المؤقتة ونستبدلها بالنسخة الصحيحة.</p>
   </div>
 </section>
 
@@ -228,7 +236,10 @@
   tickets/tickets.component.ts
   tickets/tickets.component.html
   shared/button/button.component.ts
-  shared/button/button.component.html</code></pre>
+  shared/button/button.component.html
+  shared/control/control.component.ts
+  shared/control/control.component.html
+  shared/control/control.component.css</code></pre>
 
   <h3>أوامر يحتاجها الطالب</h3>
   <pre><code>ng serve
@@ -237,7 +248,8 @@ ng generate component dashboard-item --skip-tests
 ng generate component server-status --skip-tests
 ng generate component traffic --skip-tests
 ng generate component tickets --skip-tests
-ng generate component shared/button --skip-tests</code></pre>
+ng generate component shared/button --skip-tests
+ng generate component shared/control --skip-tests</code></pre>
   <p class="small">المشروع يستخدم Standalone Components. بعد إنشاء أي مكوّن يجب استيراده داخل المكوّن الذي سيستخدمه عبر خاصية <code>imports</code>.</p>
 </section>
 
@@ -1457,6 +1469,1456 @@ export class TrafficComponent {
     <code>signal()</code> و <code>computed()</code> و <code>input.required()</code>.
     وفي Content Projection: الفتحات المتعددة تُختار عبر محددات CSS، والفتحة غير المحددة تلتقط الباقي، و <code>ngProjectAs</code> يقبل قيمة ثابتة فقط.
   </p>
+</section>
+
+<section class="page">
+  <h2>الجزء الثاني — من نموذج التذاكر إلى المنظر المطلوب</h2>
+  <div class="goal">
+    <div class="label">هدف هذا الجزء</div>
+    الوصول إلى لوحة التحكم كما في محاضرات الكورس: نموذج التذاكر داخل مكوّن Control، وتنسيق خاص بكل مكوّن، وحالة الخادم تتلون حسب القيمة، ثم تبدأ بالتغير عبر <code>ngOnInit</code>.
+  </div>
+  <p>
+    هذا الجزء مبني على مشروعك الحالي وعلى ترتيب لقطات الكورس في
+    <code>code-snapshots/06-cmp-deep-dive</code>:
+    Control، ثم نقل التنسيق، ثم View Encapsulation، ثم فحص اختفاء تنسيق الحقول إن حدث، ثم Host، ثم Class Binding، ثم تغيير الحالة ودورة الحياة.
+  </p>
+  <p>طريقة الشرح في كل محطة:</p>
+  <ol>
+    <li>نكتب نسخة أولى ونرى ماذا يحدث.</li>
+    <li>إذا كانت النسخة مؤقتة أو خاطئة، نحذفها أمام الطلاب.</li>
+    <li>نستبدلها بالنسخة التي يعتمدها الكورس.</li>
+    <li>لا ننتقل قبل نقطة التحقق.</li>
+  </ol>
+  <div class="note">
+    <div class="label">نقطة البداية الآن</div>
+    المكونات موجودة، والنموذج داخل <code>app-tickets</code> ما زال يستخدم <code>&lt;p&gt;</code> و <code>label</code> و <code>input</code> و <code>textarea</code>.
+    أغلب التنسيق ما زال في <code>src/styles.css</code>.
+    حالة الخادم ثابتة على <code>online</code>.
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">8</span> مكوّن Control لحقل النموذج</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    استخراج الفقرة التي تحتوي العنوان وحقل الإدخال إلى مكوّن واحد قابل لإعادة الاستخدام. هذا يقابل محاضرة Multi-Element Custom Components في الكورس.
+  </div>
+
+  <h3>المشكلة</h3>
+  <p>في <code>tickets.component.html</code> يتكرر نفس الشكل مرتين: عنوان، ثم حقل. مرة لـ Title ومرة لـ Request. الشكل واحد، والمحتوى مختلف.</p>
+
+  <div class="write">
+    <div class="label">اكتب</div>
+    <pre><code>ng generate component shared/control --skip-tests</code></pre>
+  </div>
+
+  <p>النسخة الأولى المؤقتة: المكوّن يعرض عنواناً، ويسقط أي محتوى يصله.</p>
+  <pre><code>// control.component.ts
+import { Component, input } from '@angular/core';
+
+@Component({
+  selector: 'app-control',
+  standalone: true,
+  templateUrl: './control.component.html',
+  styleUrl: './control.component.css',
+})
+export class ControlComponent {
+  label = input.required&lt;string&gt;();
+}</code></pre>
+  <pre><code>&lt;!-- control.component.html — نسخة أولى --&gt;
+&lt;p&gt;
+  &lt;label&gt;{{ label() }}&lt;/label&gt;
+  &lt;ng-content /&gt;
+&lt;/p&gt;</code></pre>
+
+  <div class="swap">
+    <div class="label">استبدل في tickets.component.html</div>
+    <p>احذف فقرتي <code>&lt;p&gt;</code> القديمتين، واكتب مكانهما:</p>
+    <pre><code>&lt;form&gt;
+  &lt;app-control label="Title"&gt;
+    &lt;input type="text" name="title" id="title" /&gt;
+  &lt;/app-control&gt;
+
+  &lt;app-control label="Request"&gt;
+    &lt;textarea name="request" id="request" rows="3"&gt;&lt;/textarea&gt;
+  &lt;/app-control&gt;
+
+  &lt;p&gt;
+    &lt;button appButton type="submit"&gt;
+      Submit
+      &lt;span class="icon"&gt;→&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/p&gt;
+&lt;/form&gt;</code></pre>
+  </div>
+
+  <p>واستورد المكوّن داخل <code>TicketsComponent</code>:</p>
+  <pre><code>imports: [ButtonComponent, ControlComponent]</code></pre>
+
+  <div class="warn">
+    <div class="label">لا تضف Encapsulation في هذه المحطة</div>
+    الآن الهدف هو ظهور العنوان والحقل فقط. التنسيق سيُنقل لاحقاً، وبعده يأتي View Encapsulation.
+    إذا أضفت Control ثم غيّرت CSS ثم أضفت <code>ViewEncapsulation.None</code> قبل وجود الصنف <code>control</code>، ستختفي أشكال الحقول ولن تعود. هذا الخطأ مشروح بالتفصيل بعد محطة Encapsulation.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    يظهر Title فوق حقل الكتابة، و Request فوق مربع النص. إذا اختفى الحقل، فالمحتوى لم يوضع بين وسمي <code>app-control</code>، أو <code>ng-content</code> غير موجود.
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">9</span> Multiple Element Selector و select لأكثر من عنصر</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    جعل Control يعمل على أكثر من موضع في النموذج، وقصر المحتوى المسقط على <code>input</code> و <code>textarea</code> فقط. البند مكرر في طلبك، لذلك نشرح الوجهين معاً كما في محاضرة الكورس.
+  </div>
+
+  <h3>الوجه الأول: نفس المكوّن على أكثر من عنصر</h3>
+  <p>
+    <code>app-control</code> استُخدم مرتين: مرة حول <code>input</code> ومرة حول <code>textarea</code>.
+    هذا هو معنى المكوّن متعدد العناصر هنا: قالب واحد، واستخدام متعدد، ومحتوى مختلف في كل مرة.
+  </p>
+  <p>
+    وفي الكورس الفكرة نفسها تظهر أيضاً في الزر:
+    <code>selector: 'button[appButton], a[appButton]'</code>
+    أي محدد واحد يطابق أكثر من نوع عنصر. الفاصلة تعني «أو».
+  </p>
+
+  <h3>الوجه الثاني: select لأكثر من نوع عنصر</h3>
+  <p>
+    النسخة الأولى كانت <code>&lt;ng-content /&gt;</code>، فهي تقبل أي شيء. نحن نريد أن يدخل إلى Control حقل إدخال أو مربع نص فقط.
+  </p>
+
+  <div class="erase">
+    <div class="label">احذف</div>
+    <pre><code>&lt;ng-content /&gt;</code></pre>
+  </div>
+  <div class="write">
+    <div class="label">اكتب مكانه</div>
+    <pre><code>&lt;!-- control.component.html --&gt;
+&lt;p class="control"&gt;
+  &lt;label&gt;{{ label() }}&lt;/label&gt;
+  &lt;ng-content select="input, textarea" /&gt;
+&lt;/p&gt;</code></pre>
+  </div>
+
+  <p>
+    <code>select="input, textarea"</code> يعني: أسقط عنصر <code>input</code> أو عنصر <code>textarea</code>.
+    أي عنصر آخر يضعه الأب داخل Control لن يظهر في هذه الفتحة.
+  </p>
+  <p>
+    <code>class="control"</code> هنا ليس شكلاً. قواعد CSS القادمة مكتوبة على <code>.control label</code> و <code>.control input</code>.
+    إذا بقي القالب <code>&lt;p&gt;</code> بلا هذا الصنف، فلن يجد التنسيق عنصراً يطابقه، حتى بعد إضافة Encapsulation.
+  </p>
+
+  <div class="warn">
+    <div class="label">لا تحذف هذا الصنف الآن</div>
+    الصنف سيبقى على الفقرة حتى محطة Host. في تلك المحطة فقط نحذف <code>class="control"</code> من القالب، ونضعه على <code>app-control</code> نفسه عبر <code>host: { class: 'control' }</code>.
+    إذا حُذف الصنف قبل أن يصل إلى الـ Host، يختفي تنسيق الحقول فوراً.
+  </div>
+
+  <div class="warn">
+    <div class="label">تجربة قصيرة للطلاب</div>
+    اطلب منهم وضع <code>&lt;span&gt;تجربة&lt;/span&gt;</code> داخل <code>app-control</code>. يجب ألا يظهر. ثم احذف الـ span. هذا يثبت أن المحدد يعمل.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    حقلا Title و Request ما زالا ظاهرين، وكل Control يعرض عنوانه الخاص. المحتوى المقبول هو الحقل فقط.
+    افتح القالب وتأكد أن الفقرة صارت <code>&lt;p class="control"&gt;</code>.
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">10</span> نقل التنسيق من styles.css إلى ملفات المكونات</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    كل مكوّن يحمل تنسيقه معه. هذا يقابل محاضرة Scoping CSS Styles to Components.
+  </div>
+
+  <p>
+    الآن <code>styles.css</code> يعرف شكل الرأس والبطاقة والمخطط والأزرار وحالة الخادم.
+    بعد التقسيم، هذا الملف يجب أن يبقى للتنسيق العام فقط: الخط، ولون الصفحة، وهوامش <code>main</code>، وتخطيط <code>#dashboard</code>.
+  </p>
+
+  <div class="erase">
+    <div class="label">احذف من styles.css</div>
+    انقل القواعد الخاصة بكل مكوّن، ولا تتركها مكررة في الملفين.
+  </div>
+
+  <h3>ما يبقى في styles.css</h3>
+  <pre><code>@import url("https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&amp;display=swap");
+
+* { box-sizing: border-box; }
+
+html { font-family: "Open Sans", sans-serif; }
+
+body {
+  margin: 0;
+  background-color: #c0bdc3;
+}
+
+main {
+  width: 80%;
+  margin: 3rem 10%;
+}
+
+#dashboard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.5rem;
+  max-width: 85rem;
+}
+
+@media (min-width: 768px) {
+  #dashboard { flex-direction: row; }
+}</code></pre>
+
+  <h3>header.component.css</h3>
+  <pre><code>header {
+  padding: 0.75rem 0.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1rem;
+}
+
+#logo {
+  width: 5.5rem;
+  height: 5.5rem;
+  background-color: #eee8f2;
+  padding: 1.25rem;
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+}
+
+#logo img {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px rgba(29, 29, 29, 0.35));
+}
+
+nav ul {
+  display: flex;
+  gap: 2rem;
+  list-style: none;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+}
+
+nav ul li a {
+  color: #3e3b3e;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+nav ul li a:hover { color: #77207a; }
+
+@media (min-width: 768px) {
+  header {
+    font-size: 1.25rem;
+    flex-direction: row;
+    gap: 0;
+    padding: 1.5rem 10%;
+  }
+}</code></pre>
+
+  <h3>dashboard-item.component.css</h3>
+  <pre><code>.dashboard-item {
+  display: block;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: #f8f8f8;
+  box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.2);
+}
+
+.dashboard-item header {
+  display: flex;
+  padding: 0;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.dashboard-item header img {
+  width: 1.5rem;
+  height: 1.5rem;
+  object-fit: contain;
+}
+
+h2 {
+  margin: 0;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  color: #504e50;
+}
+
+@media (min-width: 768px) {
+  .dashboard-item { padding: 2rem; }
+}</code></pre>
+
+  <h3>traffic.component.css</h3>
+  <p>انقل قواعد المخطط والفقرات الخاصة به. قاعدة <code>p</code> العامة في <code>styles.css</code> لن تصل دائماً إلى داخل المكوّن بعد التغليف، لذلك تُكتب هنا.</p>
+  <pre><code>#traffic {
+  display: block;
+  width: 15rem;
+}
+
+p {
+  margin: 0 0 1rem 0;
+  font-size: 0.9rem;
+  color: #4f4b53;
+}
+
+#chart {
+  height: 10rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid #76737a;
+}
+
+#chart div {
+  flex: 1;
+  background: linear-gradient(to bottom, #36166f, #ca19a4);
+  border-top-left-radius: 4px;
+  border-top-right-radius: 4px;
+}
+
+@media (min-width: 768px) {
+  #traffic {
+    width: 20rem;
+  }
+}</code></pre>
+
+  <h3>server-status.component.css</h3>
+  <p>انقل عرض البطاقة، وألوان الحالة، وحركة النبض. هذه القواعد ستُستخدم لاحقاً مع Class Binding.</p>
+  <pre><code>:host {
+  display: block;
+  width: 15rem;
+}
+
+p {
+  margin: 0 0 1rem 0;
+  font-size: 0.9rem;
+  color: #4f4b53;
+}
+
+.status p:first-of-type {
+  font-weight: bold;
+  animation: pulse 2s infinite;
+  margin: 0 0 0.5rem 0;
+  font-size: 1.15rem;
+}
+
+.status-online p:first-of-type {
+  color: #6a3cb0;
+}
+
+.status-offline p:first-of-type {
+  color: #b22084;
+}
+
+.status-unknown p:first-of-type {
+  color: grey;
+}
+
+p:last-of-type {
+  margin: 0;
+  color: #625e67;
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 1;
+  }
+}</code></pre>
+
+  <h3>tickets.component.css</h3>
+  <p>أبقِ عرض نموذج التذاكر هنا. تنسيق <code>label</code> و <code>input</code> و <code>textarea</code> سيصبح مسؤولية Control في المحطة التالية، لذلك اكتبه الآن في Control أيضاً.</p>
+  <pre><code>:host {
+  display: block;
+  width: 15rem;
+}
+
+form {
+  display: block;
+}
+
+p {
+  margin: 0 0 1rem 0;
+}
+
+@media (min-width: 768px) {
+  :host {
+    width: 16rem;
+  }
+}</code></pre>
+  <div class="warn">
+    <div class="label">لا تنسخ محدد المعرّف من غير مراجعة القالب</div>
+    قاعدة قديمة مثل <code>#tickets</code> تعمل فقط إذا كان العنصر داخل قالب Tickets يحمل <code>id="tickets"</code>.
+    إذا كان الغلاف في القالب <code>&lt;div id="status"&gt;</code>، فقاعدة <code>#tickets</code> لا تطابق شيئاً.
+    وإذا كان <code>id="tickets"</code> مكتوباً في <code>app.component.html</code> حول <code>app-tickets</code>، فنقله إلى <code>tickets.component.css</code> لن ينسق ذلك الغلاف، لأنه ليس جزءاً من قالب Tickets.
+    عرض بطاقة التذاكر الأفضل أن يُكتب على <code>:host</code>، لأن عنصر المكوّن نفسه هو <code>app-tickets</code>.
+  </div>
+  <div class="note">
+    <div class="label">لماذا تتوقف قواعد Tickets عن تنسيق الحقول؟</div>
+    بعد إدخال Control، العنوان <code>label</code> صار داخل قالب Control، لذلك قاعدة Tickets مثل <code>form label</code> لا تصل إليه بسبب التغليف.
+    أما <code>input</code> و <code>textarea</code> فما زالا مكتوبين في قالب Tickets، لذلك قد تبقى قاعدة قديمة مثل <code>form input</code> ظاهرة عليهما مؤقتاً.
+    هذا لا يعني أن Control نجح. بعد حذف قواعد النموذج من Tickets ومن <code>styles.css</code>، المصدر الوحيد لتنسيق الحقول يصبح <code>control.component.css</code>.
+  </div>
+
+  <h3>button.component.css</h3>
+  <p>انقل شكل الزر وحركة السهم. لأن محدد الزر هو <code>button[appButton]</code>، عنصر المكوّن نفسه هو الزر، لذلك الأفضل كتابة الشكل على <code>:host</code>.</p>
+  <pre><code>:host {
+  display: inline-block;
+  padding: 0.65rem 1.35rem;
+  border-radius: 0.25rem;
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+  background-color: #691ebe;
+  color: white;
+  border: none;
+}
+
+:host:hover {
+  background-color: #551b98;
+}
+
+.icon {
+  display: inline-block;
+  margin-left: 0.5rem;
+  transition: transform 0.2s ease-in-out;
+}
+
+:host:hover .icon {
+  transform: translateX(4px);
+}</code></pre>
+
+  <h3>control.component.css</h3>
+  <p>اكتب تنسيق العنوان والحقل هنا. في هذه اللحظة قد لا يظهر على <code>input</code> و <code>textarea</code> بعد، لأنهما محتوى مسقط. هذا مقصود، وسيُحل في محطة View Encapsulation.</p>
+  <p>هذه القواعد تحتاج الصنف <code>control</code> من المحطة السابقة. من غير <code>&lt;p class="control"&gt;</code> لن يطابق المحدد <code>.control label</code> أي عنصر.</p>
+  <pre><code>.control label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-bottom: 0.15rem;
+  color: #4f4b53;
+}
+
+.control input,
+.control textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #4f4b53;
+}</code></pre>
+
+  <div class="erase">
+    <div class="label">احذف من styles.css بعد النقل</div>
+    احذف قواعد <code>header</code> و <code>#logo</code> و <code>nav</code> و <code>#traffic</code> و <code>#chart</code> و <code>#status</code> و <code>.status</code> و <code>.dashboard-item</code> و <code>h2</code> و <code>button</code> و <code>.icon</code> و <code>@keyframes pulse</code> وقاعدة <code>p</code> العامة إذا انتقلت إلى المكونات.
+    احذف أيضاً قواعد النموذج العامة: <code>form label</code> و <code>form input</code> و <code>form textarea</code> و <code>#tickets</code> إذا انتقل العرض إلى Tickets.
+    أبقِ فقط الخط ولون الصفحة وهوامش <code>main</code> وتخطيط <code>#dashboard</code>.
+  </div>
+
+  <div class="warn">
+    <div class="label">ماذا سيحدث بعد النقل؟</div>
+    شكل الصفحة يجب أن يبقى كما هو، إلا حقول النموذج داخل Control. غالباً ستفقد تنسيق الإطار والحشو. هذا مقصود، وهو مدخل محاضرة View Encapsulation.
+    إذا اختفى تنسيق الحقول هنا، لا تُرجع قواعد <code>form input</code> إلى <code>styles.css</code>. أكمل إلى Encapsulation، وتأكد أولاً أن الصنف <code>control</code> موجود.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    الرأس والبطاقات والمخطط والأزرار ما زالت منسقة. إذا اختفى تنسيق جزء، فالقاعدة حُذفت من <code>styles.css</code> ولم تُلصق في ملف المكوّن الصحيح.
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">11</span> View Encapsulation داخل Control</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    فهم لماذا لا يصل تنسيق Control إلى <code>input</code> و <code>textarea</code> المسقطين، ثم ضبط التغليف كما في الكورس.
+  </div>
+
+  <div class="write">
+    <div class="label">اكتب أولاً في control.component.css</div>
+    <pre><code>.control label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-bottom: 0.15rem;
+  color: #4f4b53;
+}
+
+.control input,
+.control textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #4f4b53;
+}</code></pre>
+  </div>
+
+  <h3>لماذا لا يظهر التنسيق على الحقل؟</h3>
+  <p>
+    Angular يستخدم التغليف الافتراضي <code>ViewEncapsulation.Emulated</code>.
+    هو يضيف صفات خاصة لعناصر قالب المكوّن نفسه، مثل <code>label</code> داخل Control.
+    أما <code>input</code> و <code>textarea</code> فهما محتوى مسقط من الأب، لذلك لا يأخذان صفة Control، ولا تطبق عليهما قاعدة <code>.control input</code> كما يتوقع الطالب.
+  </p>
+  <p>
+    قبل كتابة Encapsulation، راجع القالب: يجب أن يكون <code>&lt;p class="control"&gt;</code>.
+    Encapsulation يفتح الطريق أمام القاعدة حتى تصل إلى الحقل المسقط. هو لا يضيف الصنف، ولا يصلح محدداً لا يطابق شيئاً.
+  </p>
+
+  <div class="write">
+    <div class="label">اكتب في Control</div>
+    <pre><code>import { Component, ViewEncapsulation, input } from '@angular/core';
+
+@Component({
+  selector: 'app-control',
+  standalone: true,
+  templateUrl: './control.component.html',
+  styleUrl: './control.component.css',
+  encapsulation: ViewEncapsulation.None,
+})
+export class ControlComponent {
+  label = input.required&lt;string&gt;();
+}</code></pre>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th>القيمة</th><th>المعنى في هذا الدرس</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>Emulated</code></td><td>الافتراضي. التنسيق يبقى داخل المكوّن، ولا يصل بسهولة إلى المحتوى المسقط.</td></tr>
+      <tr><td><code>None</code></td><td>التنسيق يخرج كما لو كان عاماً. نستخدمه هنا حتى يصل إلى الحقول المسقطة.</td></tr>
+      <tr><td><code>ShadowDom</code></td><td>عزل حقيقي. لا نحتاجه في هذا المشروع.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn">
+    <div class="label">انتبه</div>
+    بعد <code>ViewEncapsulation.None</code> تصبح قواعد <code>control.component.css</code> عامة. لذلك نبقي المحدد ضيقاً: <code>.control input</code> وليس <code>input</code> وحده، حتى لا نفسد أي حقل آخر في التطبيق.
+    وهذا يعني أيضاً أن غياب الصنف <code>control</code> يكفي لإسقاط التنسيق كله. المحدد العام لا يبحث عن أي <code>input</code>، بل عن <code>input</code> داخل عنصر يحمل الصنف <code>control</code>.
+  </div>
+
+  <div class="erase">
+    <div class="label">احذف بعد نجاح التنسيق</div>
+    احذف قواعد النموذج القديمة من <code>tickets.component.css</code> إذا كانت ما زالت تنسق <code>label</code> و <code>input</code> و <code>textarea</code>. اترك فقط عرض بطاقة التذاكر إن احتجته.
+    لا تحذف هذه القواعد قبل أن يعود شكل الحقول، وإلا لن يبقى أي تنسيق احتياطي في <code>styles.css</code>.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    حقلا Title و Request عادا بإطار وحشو كما في المنظر المطلوب.
+    افتح أدوات المتصفح: يجب أن ترى الصنف <code>control</code> إما على <code>&lt;p class="control"&gt;</code> أو لاحقاً على <code>&lt;app-control class="control"&gt;</code>.
+    إذا بقي <code>&lt;app-control&gt;</code> بلا صنف، والفقرة بلا صنف، فالتنسيق لن يعمل حتى لو كان Encapsulation مكتوباً.
+  </div>
+
+  <h3>الكود الكامل لهذه المحطة</h3>
+  <pre><code>&lt;!-- control.component.html --&gt;
+&lt;p class="control"&gt;
+  &lt;label&gt;{{ label() }}&lt;/label&gt;
+  &lt;ng-content select="input, textarea" /&gt;
+&lt;/p&gt;</code></pre>
+  <pre><code>// control.component.ts
+import { Component, ViewEncapsulation, input } from '@angular/core';
+
+@Component({
+  selector: 'app-control',
+  standalone: true,
+  templateUrl: './control.component.html',
+  styleUrl: './control.component.css',
+  encapsulation: ViewEncapsulation.None,
+})
+export class ControlComponent {
+  label = input.required&lt;string&gt;();
+}</code></pre>
+  <pre><code>/* control.component.css */
+.control label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-bottom: 0.15rem;
+  color: #4f4b53;
+}
+
+.control input,
+.control textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #4f4b53;
+}</code></pre>
+</section>
+
+<section class="page">
+  <h2>إذا اختفى تنسيق الحقول بعد Control و Encapsulation</h2>
+  <div class="goal">
+    <div class="label">هدف هذا التوقف</div>
+    هذه ليست محطة جديدة في الكورس. هذا فحص للخطأ الذي يحدث كثيراً: غيّرنا CSS الخاص بـ Tickets، وأضفنا Control، وأضفنا Encapsulation، ثم اختفى شكل الحقول.
+  </div>
+
+  <h3>ماذا يرى الطالب؟</h3>
+  <p>
+    Title و Request ما زالا ظاهرين، لكن الحقل عاد لشكل المتصفح الافتراضي: إطار رفيع، وحشو صغير، وعنوان غير عريض.
+    الزر والبطاقات قد يبقيان منسقين. المشكلة محصورة في حقول النموذج.
+  </p>
+
+  <h3>السبب الأول والأشهر: الصنف control غير موجود</h3>
+  <p>ملف <code>control.component.css</code> مكتوب هكذا:</p>
+  <pre><code>.control label { ... }
+
+.control input,
+.control textarea { ... }</code></pre>
+  <p>
+    هذه القواعد لا تبحث عن أي <code>label</code> أو <code>input</code>. هي تبحث عن عنصر داخل شيء يحمل <code>class="control"</code>.
+    إذا كان القالب الحالي:
+  </p>
+  <pre><code>&lt;!-- control.component.html — ناقص --&gt;
+&lt;p&gt;
+  &lt;label&gt;{{ label() }}&lt;/label&gt;
+  &lt;ng-content select="input, textarea" /&gt;
+&lt;/p&gt;</code></pre>
+  <p>وكان المكوّن:</p>
+  <pre><code>encapsulation: ViewEncapsulation.None
+// host: { class: 'control' } is missing</code></pre>
+  <p>أي أن التغليف أُضيف، وصنف الـ Host لم يُضف.</p>
+  <p>
+    فالصفحة تعرض <code>&lt;app-control&gt;</code> بلا صنف، وبداخلها <code>&lt;p&gt;</code> بلا صنف.
+    عندها <code>document.querySelectorAll('.control input')</code> يعيد صفراً، والحقل لا يأخذ الإطار ولا الحشو.
+  </p>
+
+  <div class="write">
+    <div class="label">الإصلاح في هذه المرحلة من الدرس</div>
+    أعد الصنف إلى الفقرة، لأن Host لم يأتِ بعد:
+    <pre><code>&lt;p class="control"&gt;
+  &lt;label&gt;{{ label() }}&lt;/label&gt;
+  &lt;ng-content select="input, textarea" /&gt;
+&lt;/p&gt;</code></pre>
+    بعد محطة Host يصبح الإصلاح:
+    <pre><code>host: {
+  class: 'control',
+}</code></pre>
+    ويكفي واحد من المكانين. المطلوب أن يوجد الصنف في الصفحة، لا أن يُكتب Encapsulation وحده.
+  </div>
+
+  <h3>لماذا لا يكفي Encapsulation وحده؟</h3>
+  <table>
+    <thead>
+      <tr><th>ما الذي ضُبط؟</th><th>هل يكفي وحده؟</th><th>لماذا؟</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>إضافة Control</td>
+        <td>لا</td>
+        <td>العنوان انتقل إلى قالب جديد، والحقل صار محتوى مسقطاً.</td>
+      </tr>
+      <tr>
+        <td>تغيير CSS في Tickets</td>
+        <td>لا</td>
+        <td>قواعد <code>form label</code> لم تعد تصل إلى العنوان داخل Control. وبعد حذف قواعد الحقول لا يبقى تنسيق قديم.</td>
+      </tr>
+      <tr>
+        <td><code>ViewEncapsulation.None</code></td>
+        <td>لا</td>
+        <td>هو يسمح لقاعدة Control بالخروج إلى الحقل المسقط. القاعدة نفسها ما زالت تحتاج الصنف <code>control</code>.</td>
+      </tr>
+      <tr>
+        <td>الصنف <code>control</code> مع Encapsulation</td>
+        <td>نعم في هذه المرحلة</td>
+        <td>المحدد يطابق العنصر، والتغليف يسمح للقاعدة بالوصول إلى <code>input</code> و <code>textarea</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>أسباب أخرى تسقط مع نفس التغيير</h3>
+  <ol>
+    <li>
+      <strong>حذف قواعد النموذج من Tickets ومن styles.css:</strong>
+      بعد النقل، <code>styles.css</code> لم يعد ينسق <code>form input</code>.
+      إذا حُذفت أيضاً من <code>tickets.component.css</code> قبل نجاح Control، تظهر الحقول بلا أي تنسيق احتياطي.
+    </li>
+    <li>
+      <strong>محدد لا يطابق القالب:</strong>
+      إذا بقي في <code>tickets.component.css</code> السطر <code>#tickets</code>، والقالب فيه <code>id="status"</code>، فالعرض لن يُطبَّق من هذه القاعدة.
+      استخدم <code>:host</code> لعرض بطاقة التذاكر.
+    </li>
+    <li>
+      <strong>قاعدة p داخل Tickets لا تنسق فقرة Control:</strong>
+      الفقرة التي فيها العنوان والحقل صارت في قالب Control، لذلك <code>p { margin: ... }</code> في Tickets لا تصل إليها.
+      هامش الحقل يُضبط من Control، أو يُترك حتى يعود الشكل بعد نجاح المحدد.
+    </li>
+    <li>
+      <strong>نسيان الاستيراد:</strong>
+      إذا لم يُضف <code>ControlComponent</code> إلى <code>imports</code> في Tickets، قد لا يظهر المكوّن أصلاً. هذه مشكلة ظهور، وليست مشكلة CSS.
+    </li>
+  </ol>
+
+  <h3>ترتيب الفحص أمام الطلاب</h3>
+  <ol>
+    <li>هل الحقل ظاهر؟ إن لم يظهر، راجع <code>ng-content</code> و <code>select</code> والاستيراد.</li>
+    <li>افتح العنصر في المتصفح: هل ترى <code>class="control"</code>؟</li>
+    <li>هل CSS مكتوب <code>.control input</code> وليس محدداً آخر؟</li>
+    <li>هل <code>encapsulation: ViewEncapsulation.None</code> موجود في Control؟</li>
+    <li>هل قواعد النموذج القديمة حُذفت قبل أن ينجح Control؟ إن كان الشكل ما زال غائباً، أصلح الصنف والتغليف أولاً، ولا تُرجع التنسيق العام.</li>
+    <li>هل عرض البطاقة مكتوب على محدد موجود فعلاً في القالب، أو على <code>:host</code>؟</li>
+  </ol>
+
+  <div class="teacher">
+    <div class="label">جملة تقولها للطلاب</div>
+    Encapsulation يسمح لقاعدة Control بالوصول إلى الحقل المسقط. الصنف <code>control</code> هو ما تبحث عنه هذه القاعدة. إذا ضُبط التغليف ولم يُضف الصنف، لن يصل التنسيق إلى الحقل.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق بعد الإصلاح</div>
+    في أدوات المتصفح يظهر الصنف <code>control</code>، والحقلان لهما إطار رمادي وحشو، والعنوان عريض وفوق الحقل. بعدها فقط ننتقل إلى <code>:host</code>.
+  </div>
+
+  <h3>الكود الكامل: النسخة التي لا يظهر فيها التنسيق</h3>
+  <p>هذه هي الملفات إذا أُضيف Control و Encapsulation، وبقي القالب بلا صنف <code>control</code>.</p>
+  <pre><code>// control.component.ts
+import { Component, input, ViewEncapsulation } from '@angular/core';
+
+@Component({
+  selector: 'app-control',
+  standalone: true,
+  imports: [],
+  templateUrl: './control.component.html',
+  styleUrl: './control.component.css',
+  encapsulation: ViewEncapsulation.None,
+})
+export class ControlComponent {
+  label = input.required&lt;string&gt;();
+}</code></pre>
+  <pre><code>&lt;!-- control.component.html — الصنف ناقص --&gt;
+&lt;p&gt;
+  &lt;label for=""&gt;{{ label() }}&lt;/label&gt;
+  &lt;ng-content select="input, textarea" /&gt;
+&lt;/p&gt;</code></pre>
+  <pre><code>/* control.component.css */
+.control label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-bottom: 0.15rem;
+  color: #4f4b53;
+}
+
+.control input,
+.control textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #4f4b53;
+}</code></pre>
+
+  <h3>الكود الكامل: الإصلاح الآن، قبل محطة Host</h3>
+  <p>انسخ هذه الملفات كما هي. الصنف على الفقرة، و Encapsulation موجود، و Tickets تستورد Control.</p>
+  <pre><code>&lt;!-- control.component.html --&gt;
+&lt;p class="control"&gt;
+  &lt;label for=""&gt;{{ label() }}&lt;/label&gt;
+  &lt;ng-content select="input, textarea" /&gt;
+&lt;/p&gt;</code></pre>
+  <pre><code>// control.component.ts
+import { Component, input, ViewEncapsulation } from '@angular/core';
+
+@Component({
+  selector: 'app-control',
+  standalone: true,
+  imports: [],
+  templateUrl: './control.component.html',
+  styleUrl: './control.component.css',
+  encapsulation: ViewEncapsulation.None,
+})
+export class ControlComponent {
+  label = input.required&lt;string&gt;();
+}</code></pre>
+  <pre><code>/* control.component.css */
+.control label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-bottom: 0.15rem;
+  color: #4f4b53;
+}
+
+.control input,
+.control textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #4f4b53;
+}</code></pre>
+  <pre><code>&lt;!-- tickets.component.html --&gt;
+&lt;div id="status"&gt;
+  &lt;form action=""&gt;
+    &lt;app-control label="Title"&gt;
+      &lt;input type="text" name="title" id="title" /&gt;
+    &lt;/app-control&gt;
+    &lt;app-control label="Request"&gt;
+      &lt;textarea name="request" id="request" rows="3"&gt;&lt;/textarea&gt;
+    &lt;/app-control&gt;
+    &lt;p&gt;
+      &lt;button appButton type="submit"&gt;
+        submit
+        &lt;span class="icon"&gt;→&lt;/span&gt;
+      &lt;/button&gt;
+    &lt;/p&gt;
+  &lt;/form&gt;
+&lt;/div&gt;</code></pre>
+  <pre><code>// tickets.component.ts
+import { Component } from '@angular/core';
+import { ControlComponent } from '../shared/control/control.component';
+import { ButtonComponent } from '../shared/button/button.component';
+
+@Component({
+  selector: 'app-tickets',
+  standalone: true,
+  imports: [ControlComponent, ButtonComponent],
+  templateUrl: './tickets.component.html',
+  styleUrl: './tickets.component.css',
+})
+export class TicketsComponent {}</code></pre>
+  <pre><code>/* tickets.component.css */
+:host {
+  display: block;
+  width: 15rem;
+}
+
+form {
+  display: block;
+}
+
+p {
+  margin: 0 0 1rem 0;
+}
+
+@media (min-width: 768px) {
+  :host {
+    width: 16rem;
+  }
+}</code></pre>
+
+  <h3>الكود الكامل: الإصلاح بعد محطة Host</h3>
+  <p>بعد حذف الفقرة، الصنف ينتقل إلى عنصر <code>app-control</code> نفسه. CSS لا يتغير.</p>
+  <pre><code>&lt;!-- control.component.html --&gt;
+&lt;label for=""&gt;{{ label() }}&lt;/label&gt;
+&lt;ng-content select="input, textarea" /&gt;</code></pre>
+  <pre><code>// control.component.ts
+import { Component, input, ViewEncapsulation } from '@angular/core';
+
+@Component({
+  selector: 'app-control',
+  standalone: true,
+  imports: [],
+  templateUrl: './control.component.html',
+  styleUrl: './control.component.css',
+  encapsulation: ViewEncapsulation.None,
+  host: {
+    class: 'control',
+  },
+})
+export class ControlComponent {
+  label = input.required&lt;string&gt;();
+}</code></pre>
+  <pre><code>/* control.component.css — يبقى كما هو */
+.control label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-bottom: 0.15rem;
+  color: #4f4b53;
+}
+
+.control input,
+.control textarea {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.9rem;
+  color: #4f4b53;
+}</code></pre>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">12</span> :host — تنسيق عنصر المكوّن نفسه</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    استخدام <code>:host</code> لتنسيق الوسم الذي يمثل المكوّن في الصفحة، وليس فقط العناصر داخل قالبه.
+  </div>
+
+  <p>
+    عندما نكتب <code>&lt;app-dashboard-item&gt;</code>، Angular يضع القالب داخل هذا الوسم.
+    الوسم نفسه هو Host Element. قواعد القالب لا تنسق هذا الوسم تلقائياً إذا أردنا أن يكون له عرض أو حشو أو حدود.
+  </p>
+
+  <div class="write">
+    <div class="label">اكتب مثالاً على الزر بعد نقل تنسيقه</div>
+    <pre><code>/* button.component.css */
+:host {
+  display: inline-block;
+  padding: 0.65rem 1.35rem;
+  border-radius: 0.25rem;
+  font-size: 1rem;
+  text-align: center;
+  cursor: pointer;
+  background-color: #691ebe;
+  color: white;
+  border: none;
+}
+
+:host:hover { background-color: #551b98; }
+
+.icon {
+  display: inline-block;
+  margin-left: 0.5rem;
+  transition: transform 0.2s ease-in-out;
+}
+
+:host:hover .icon { transform: translateX(4px); }</code></pre>
+  </div>
+
+  <p>
+    الزر هنا مناسب لـ <code>:host</code> لأن المحدد هو <code>button[appButton]</code>، أي أن عنصر الـ Host هو الزر نفسه.
+    <code>:host:hover</code> يعني: عندما يمر المؤشر على عنصر المكوّن.
+  </p>
+
+  <div class="swap">
+    <div class="label">استبدل في dashboard-item عندما تريد أن يصبح الغلاف هو الـ Host</div>
+    <p>احذف <code>&lt;div class="dashboard-item"&gt;</code> من القالب، وأبقِ <code>article</code> فقط. ثم في CSS استبدل <code>.dashboard-item</code> بـ <code>:host</code>:</p>
+    <pre><code>&lt;!-- dashboard-item.component.html --&gt;
+&lt;article&gt;
+  &lt;header&gt;
+    &lt;img [src]="img().src" [alt]="img().alt" /&gt;
+    &lt;h2&gt;{{ title() }}&lt;/h2&gt;
+  &lt;/header&gt;
+  &lt;ng-content /&gt;
+&lt;/article&gt;</code></pre>
+    <pre><code>:host {
+  display: block;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background-color: #f8f8f8;
+  box-shadow: 0 1px 6px 0 rgba(0, 0, 0, 0.2);
+}
+
+:host header {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}</code></pre>
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    البطاقة ما زالت بإطارها، والزر ما زال بنفسجياً ويغمق عند التحويم. إذا اختفى شكل البطاقة بعد حذف الـ div، فقاعدة <code>:host</code> لم تُكتب.
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">13</span> host داخل المكوّن</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    جعل عنصر <code>app-control</code> نفسه يحمل الصنف <code>control</code>، بدل لف المحتوى بفقرة داخل القالب.
+  </div>
+
+  <p>
+    بعد Encapsulation بلا عزل، الصنف يجب أن يكون على عنصر يمكن للتنسيق أن يجده.
+    في الكورس نحذف الغلاف الداخلي، ونضع الصنف على الـ Host.
+    إذا حُذف <code>&lt;p class="control"&gt;</code> ولم يُضف الصنف على <code>app-control</code>، يتكرر نفس الفشل: القواعد موجودة، و Encapsulation موجود، والتنسيق لا يظهر.
+  </p>
+
+  <div class="erase">
+    <div class="label">احذف من control.component.html</div>
+    <pre><code>&lt;p class="control"&gt;
+  &lt;label&gt;{{ label() }}&lt;/label&gt;
+  &lt;ng-content select="input, textarea" /&gt;
+&lt;/p&gt;</code></pre>
+  </div>
+
+  <div class="write">
+    <div class="label">اكتب القالب الأقصر</div>
+    <pre><code>&lt;label&gt;{{ label() }}&lt;/label&gt;
+&lt;ng-content select="input, textarea" /&gt;</code></pre>
+  </div>
+
+  <p>إذا توقفنا هنا، سيختفي التنسيق لأن الصنف <code>control</code> لم يعد موجوداً. الحل المؤقت الذي يعرضه الكورس: يضيف المستخدم الصنف يدوياً في كل استخدام:</p>
+  <pre><code>&lt;app-control class="control" label="Title"&gt;
+  &lt;input type="text" name="title" id="title" /&gt;
+&lt;/app-control&gt;</code></pre>
+  <p>هذا يعمل، لكنه يتكرر في كل حقل، ويمكن نسيانه.</p>
+
+  <div class="erase">
+    <div class="label">احذف class="control" من tickets.component.html</div>
+    لا تجعل كل مستخدم للمكوّن مسؤولاً عن صنف داخلي يخص Control نفسه.
+  </div>
+
+  <div class="write">
+    <div class="label">اكتب خاصية host في control.component.ts</div>
+    <pre><code>@Component({
+  selector: 'app-control',
+  standalone: true,
+  templateUrl: './control.component.html',
+  styleUrl: './control.component.css',
+  encapsulation: ViewEncapsulation.None,
+  host: {
+    class: 'control',
+  },
+})
+export class ControlComponent {
+  label = input.required&lt;string&gt;();
+}</code></pre>
+  </div>
+
+  <p>
+    خاصية <code>host</code> تضيف الصنف إلى <code>&lt;app-control&gt;</code> نفسه في كل مرة يُستخدم فيها المكوّن.
+    بعدها يمكن أن تبقى قواعد CSS كما هي: <code>.control label</code> و <code>.control input</code>.
+  </p>
+
+  <div class="note">
+    <div class="label">متى لا نعتمد على Host؟</div>
+    لا تحذف <code>&lt;form&gt;</code> ولا تستبدلها بمكوّن بلا معنى فقط لأن Host موجود.
+    النموذج عنصر دلالي، والإرسال يعتمد عليه. Host مفيد لتنسيق عنصر المكوّن وسلوكه، وليس لإلغاء عناصر HTML الصحيحة.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    افتح أدوات المتصفح: <code>&lt;app-control class="control"&gt;</code>. الحقول ما زالت منسقة، وقالب tickets لم يعد يحتاج كتابة الصنف يدوياً.
+  </div>
+
+  <h3>الكود الكامل بعد Host</h3>
+  <pre><code>&lt;!-- control.component.html --&gt;
+&lt;label&gt;{{ label() }}&lt;/label&gt;
+&lt;ng-content select="input, textarea" /&gt;</code></pre>
+  <pre><code>// control.component.ts
+import { Component, ViewEncapsulation, input } from '@angular/core';
+
+@Component({
+  selector: 'app-control',
+  standalone: true,
+  templateUrl: './control.component.html',
+  styleUrl: './control.component.css',
+  encapsulation: ViewEncapsulation.None,
+  host: {
+    class: 'control',
+  },
+})
+export class ControlComponent {
+  label = input.required&lt;string&gt;();
+}</code></pre>
+  <pre><code>&lt;!-- tickets.component.html --&gt;
+&lt;form&gt;
+  &lt;app-control label="Title"&gt;
+    &lt;input type="text" name="title" id="title" /&gt;
+  &lt;/app-control&gt;
+  &lt;app-control label="Request"&gt;
+    &lt;textarea name="request" id="request" rows="3"&gt;&lt;/textarea&gt;
+  &lt;/app-control&gt;
+  &lt;p&gt;
+    &lt;button appButton type="submit"&gt;
+      Submit
+      &lt;span class="icon"&gt;→&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/p&gt;
+&lt;/form&gt;</code></pre>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">14</span> @HostBinding و @HostListener</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    ربط خاصية على عنصر الـ Host، والاستماع لحدث يقع عليه، من داخل كلاس المكوّن.
+  </div>
+
+  <h3>@HostBinding</h3>
+  <p>بدل كتابة الصنف داخل <code>host</code> فقط، يمكن ربطه من خاصية في الكلاس:</p>
+  <pre><code>import { Component, HostBinding, ViewEncapsulation, input } from '@angular/core';
+
+export class ControlComponent {
+  @HostBinding('class') className = 'control';
+  label = input.required&lt;string&gt;();
+}</code></pre>
+  <p>
+    <code>@HostBinding('class')</code> يعني: قيمة <code>className</code> تصبح class عنصر الـ Host.
+    إذا تغيّرت القيمة، يتغير الصنف.
+  </p>
+
+  <h3>@HostListener</h3>
+  <pre><code>import { Component, HostListener, ViewEncapsulation, input } from '@angular/core';
+
+export class ControlComponent {
+  label = input.required&lt;string&gt;();
+
+  @HostListener('click')
+  onClick() {
+    console.log('Clicked!');
+  }
+}</code></pre>
+  <p>عند الضغط على Control تُستدعى <code>onClick</code>. افتح Console وتأكد.</p>
+
+  <div class="note">
+    <div class="label">ما الذي يعتمده الكورس في اللقطة النهائية؟</div>
+    بعد شرح الـ Decorators، لقطة الكورس تعلقها وتستخدم خاصية <code>host</code> لأنها أوضح وأحدث:
+    <pre><code>host: {
+  class: 'control',
+  '(click)': 'onClick()',
+}</code></pre>
+    في الحصة: اكتب الـ Decorators أولاً حتى يفهم الطلاب معناها، ثم أظهر أن <code>host</code> يفعل الأمر نفسه. اترك نسخة واحدة فقط حتى لا يتكرر الصنف أو الحدث.
+  </div>
+
+  <div class="erase">
+    <div class="label">احذف قبل الانتقال</div>
+    إذا أبقيت <code>host: { class: 'control' }</code> و <code>@HostBinding('class')</code> معاً، سيظهر الصنف مرتين أو يصبح الشرح مربكاً. اختر طريقة واحدة للنسخة النهائية. اللقطة الرسمية تبقي <code>host</code>.
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">15</span> ElementRef</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    الوصول إلى عنصر الـ Host من داخل الكلاس عند الحاجة، مع معرفة حدود هذا الأسلوب.
+  </div>
+
+  <div class="write">
+    <div class="label">اكتب</div>
+    <pre><code>import {
+  Component,
+  ElementRef,
+  ViewEncapsulation,
+  inject,
+  input,
+} from '@angular/core';
+
+@Component({
+  selector: 'app-control',
+  standalone: true,
+  templateUrl: './control.component.html',
+  styleUrl: './control.component.css',
+  encapsulation: ViewEncapsulation.None,
+  host: {
+    class: 'control',
+    '(click)': 'onClick()',
+  },
+})
+export class ControlComponent {
+  label = input.required&lt;string&gt;();
+  private el = inject(ElementRef);
+
+  onClick() {
+    console.log('Clicked!');
+    console.log(this.el.nativeElement);
+  }
+}</code></pre>
+  </div>
+
+  <p>
+    <code>inject(ElementRef)</code> يعطي مرجعاً لعنصر المكوّن.
+    <code>nativeElement</code> هو عنصر DOM الحقيقي: <code>&lt;app-control&gt;</code>.
+    يمكن قراءة اسم الوسم أو الأصناف منه.
+  </p>
+
+  <div class="warn">
+    <div class="label">قاعدة الكورس</div>
+    لا تستخدم ElementRef لتغيير النص أو الألوان في العمل اليومي. الحالة تُعرض من البيانات والقالب.
+    ElementRef أداة وصول عند الحاجة، وليست بديلاً عن Binding.
+  </div>
+
+  <div class="erase">
+    <div class="label">احذف بعد التجربة</div>
+    رسائل <code>console.log</code> تعليمية. بعد أن يرى الطلاب العنصر في Console، يمكن حذف المستمع والطباعة حتى لا يبقى ضغط الحقل يكتب في السجل بلا فائدة. أبقِ الشرح في الدفتر.
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">16</span> Class Binding الشرطي في القالب</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    تلوين حالة الخادم حسب القيمة. هنا يظهر منظر الصورة: النص الوردي عندما تكون الحالة offline.
+  </div>
+
+  <p>التنسيق الموجود في الكورس يعتمد على صنفين معاً: <code>status</code> دائماً، ثم صنف الحالة.</p>
+  <pre><code>.status p:first-of-type {
+  font-weight: bold;
+  animation: pulse 2s infinite;
+  margin: 0 0 0.5rem 0;
+  font-size: 1.15rem;
+}
+
+.status-online p:first-of-type { color: #6a3cb0; }
+.status-offline p:first-of-type { color: #b22084; }
+.status-unknown p:first-of-type { color: grey; }</code></pre>
+
+  <div class="write">
+    <div class="label">اكتب الربط الشرطي</div>
+    <pre><code>&lt;!-- server-status.component.html --&gt;
+&lt;div
+  class="status"
+  [class.status-online]="currentStatus() === 'online'"
+  [class.status-offline]="currentStatus() === 'offline'"
+  [class.status-unknown]="currentStatus() === 'unknown'"
+&gt;
+  @if (currentStatus() === 'online') {
+    &lt;p&gt;Servers are online&lt;/p&gt;
+    &lt;p&gt;All systems are operational.&lt;/p&gt;
+  } @else if (currentStatus() === 'offline') {
+    &lt;p&gt;Servers are offline&lt;/p&gt;
+    &lt;p&gt;Functionality should be restored soon.&lt;/p&gt;
+  } @else {
+    &lt;p&gt;Server status is unknown&lt;/p&gt;
+    &lt;p&gt;Fetching server status failed.&lt;/p&gt;
+  }
+&lt;/div&gt;</code></pre>
+  </div>
+
+  <p>الكورس يعرض أيضاً الصيغة بالكائن، وهي مناسبة عندما تتغير أكثر من class معاً:</p>
+  <pre><code>&lt;div
+  [class]="{
+    status: true,
+    'status-online': currentStatus() === 'online',
+    'status-offline': currentStatus() === 'offline',
+    'status-unknown': currentStatus() === 'unknown'
+  }"
+&gt;</code></pre>
+
+  <div class="swap">
+    <div class="label">اكتب ثم غيّر القيمة لترى المنظر</div>
+    <p>حتى تطابق الصورة، اجعل الحالة مؤقتاً:</p>
+    <pre><code>currentStatus = signal('offline');</code></pre>
+    <p>يجب أن تظهر: Servers are offline بلون وردي، وتحتها Functionality should be restored soon.</p>
+  </div>
+
+  <div class="note">
+    <div class="label">ماذا تعني جملة الفيديو هنا؟</div>
+    في هذه اللحظة الواجهة تتغير إذا غيّرنا القيمة يدوياً، لكن لا يوجد شيء يغيّر الحالة من تلقاء نفسه. لذلك الحالة تبقى كما كتبناها. الخطوة التالية تجعلها تتغير.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق — منظر الصورة</div>
+    بطاقة Server Status تعرض حالة offline باللون الوردي، والمخطط ظاهر، ونموذج التذاكر فيه Title و Request و Submit.
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">17</span> قيمة عشوائية لـ currentStatus باستخدام setInterval</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    جعل الحالة تتغير كل 5 ثوانٍ بين online و offline و unknown، كما في محاضرة Manipulating State.
+  </div>
+
+  <div class="erase">
+    <div class="label">احذف القيمة الثابتة offline بعد انتهاء تجربة اللون</div>
+    سنعيد قيمة ابتدائية، ثم نترك المؤقت يغيّرها.
+  </div>
+
+  <div class="write">
+    <div class="label">اكتب النسخة الأولى داخل constructor حتى يرى الطلاب المشكلة لاحقاً</div>
+    <pre><code>import { Component, signal } from '@angular/core';
+
+export class ServerStatusComponent {
+  currentStatus = signal&lt;'online' | 'offline' | 'unknown'&gt;('online');
+
+  constructor() {
+    setInterval(() =&gt; {
+      const rnd = Math.random();
+
+      if (rnd &lt; 0.5) {
+        this.currentStatus.set('online');
+      } else if (rnd &lt; 0.9) {
+        this.currentStatus.set('offline');
+      } else {
+        this.currentStatus.set('unknown');
+      }
+    }, 5000);
+  }
+}</code></pre>
+  </div>
+
+  <p>
+    <code>Math.random()</code> يعطي رقماً من 0 إلى أقل من 1.
+    أقل من 0.5 تعني online، وأقل من 0.9 تعني offline، وغير ذلك unknown.
+    نوع الاتحاد يمنع كتابة قيمة مثل <code>'offlien'</code> بالخطأ.
+  </p>
+  <p>
+    مع Signals نحدّث القيمة بـ <code>set()</code>، والقالب يقرأ <code>currentStatus()</code> فيتغير اللون والنص.
+  </p>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    انتظر 5 ثوانٍ. يجب أن تتغير حالة الخادم. إذا بقيت ثابتة، فالمؤقت لم يُنشأ، أو القالب ما زال يقرأ قيمة قديمة بلا أقواس.
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">18</span> نقل تغيير الحالة إلى ngOnInit</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    إخراج عمل التهيئة من constructor ووضعه في <code>ngOnInit</code>، لأن هذه الدالة تعمل بعد أن يجهز Angular المكوّن ومدخلاته.
+  </div>
+
+  <h3>لماذا لا نترك المؤقت في constructor؟</h3>
+  <p>
+    الـ constructor وظيفته إنشاء الكائن وحقن الاعتماديات.
+    في هذه اللحظة قد لا تكون المدخلات جاهزة بعد، وAngular لم ينته من تجهيز المكوّن.
+    عمل مثل بدء مؤقت أو قراءة Input مكانه دورة الحياة، وأول محطة فيها هي <code>ngOnInit</code>.
+  </p>
+
+  <div class="erase">
+    <div class="label">احذف المؤقت من constructor</div>
+    <pre><code>constructor() {
+  setInterval(() =&gt; {
+    // ...
+  }, 5000);
+}</code></pre>
+  </div>
+
+  <div class="write">
+    <div class="label">اكتب ngOnInit</div>
+    <pre><code>export class ServerStatusComponent {
+  currentStatus = signal&lt;'online' | 'offline' | 'unknown'&gt;('online');
+
+  constructor() {}
+
+  ngOnInit() {
+    setInterval(() =&gt; {
+      const rnd = Math.random();
+
+      if (rnd &lt; 0.5) {
+        this.currentStatus.set('online');
+      } else if (rnd &lt; 0.9) {
+        this.currentStatus.set('offline');
+      } else {
+        this.currentStatus.set('unknown');
+      }
+    }, 5000);
+  }
+}</code></pre>
+  </div>
+
+  <div class="warn">
+    <div class="label">إذا كتبت الاسم خطأ</div>
+    Angular يستدعي <code>ngOnInit</code> بهذا الاسم حرفياً. إذا كتب الطالب <code>ngOninit</code> أو <code>onInit</code> فلن تُستدعى الدالة، وستبقى الحالة ثابتة ولن تتغير. هذه هي اللحظة التي يقول فيها الدرس إن الحالة لن تتغير.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة تحقق</div>
+    بعد تشغيل الصفحة، الحالة تبدأ online ثم تتغير كل 5 ثوانٍ. constructor بقي فارغاً أو اختفى إذا لم يعد مطلوباً.
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="step-num">19</span> تنفيذ واجهة OnInit</h2>
+  <div class="goal">
+    <div class="label">هدف المحطة</div>
+    جعل TypeScript يتحقق من أن المكوّن ينفذ عقد دورة الحياة بشكل صحيح. هذا يقابل محاضرة Implementing Lifecycle Interfaces، وهي المحاضرة الظاهرة في صورة الكورس.
+  </div>
+
+  <div class="write">
+    <div class="label">اكتب</div>
+    <pre><code>import { Component, OnInit, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-server-status',
+  standalone: true,
+  templateUrl: './server-status.component.html',
+  styleUrl: './server-status.component.css',
+})
+export class ServerStatusComponent implements OnInit {
+  currentStatus = signal&lt;'online' | 'offline' | 'unknown'&gt;('online');
+
+  ngOnInit() {
+    setInterval(() =&gt; {
+      const rnd = Math.random();
+
+      if (rnd &lt; 0.5) {
+        this.currentStatus.set('online');
+      } else if (rnd &lt; 0.9) {
+        this.currentStatus.set('offline');
+      } else {
+        this.currentStatus.set('unknown');
+      }
+    }, 5000);
+  }
+}</code></pre>
+  </div>
+
+  <p>
+    <code>implements OnInit</code> لا يشغّل الدالة بنفسه. Angular يستدعي <code>ngOnInit</code> لأن الاسم معروف في دورة الحياة.
+    فائدة الواجهة أن المحرر و TypeScript ينبهان إذا نسي الطالب الدالة أو أخطأ في اسمها.
+  </p>
+
+  <div class="exercise">
+    <div class="label">تجربة الخطأ المقصود</div>
+    <ol>
+      <li>غيّر اسم الدالة مؤقتاً إلى <code>ngOninit</code> مع الإبقاء على <code>implements OnInit</code>.</li>
+      <li>لاحظ خطأ TypeScript: الكلاس لا ينفذ الواجهة بشكل صحيح.</li>
+      <li>أعد الاسم إلى <code>ngOnInit</code> وتأكد أن الحالة عادت تتغير.</li>
+    </ol>
+  </div>
+
+  <div class="note">
+    <div class="label">ما بعد هذه المحطة في الكورس مباشرة</div>
+    المؤقت يستمر حتى بعد مغادرة المكوّن إذا لم يُوقف. المحاضرة التالية تنظفه بـ <code>ngOnDestroy</code> أو <code>DestroyRef</code>. هذا الجزء يتوقف عند تنفيذ OnInit كما طلبت، لكن نبّه الطلاب أن التنظيف هو الخطوة التالية حتى لا يبقى المؤقت يعمل بلا داعٍ.
+  </div>
+
+  <div class="check">
+    <div class="label">نقطة التحقق النهائية لهذا الجزء</div>
+    <ul>
+      <li>نموذج التذاكر يستخدم Control لحقل Title وحقل Request.</li>
+      <li>الحقول منسقة بعد ضبط Encapsulation ووجود الصنف <code>control</code>، ثم Host.</li>
+      <li>إذا اختفى تنسيق الحقول، الفحص يبدأ من الصنف ثم Encapsulation ثم تطابق المحدد مع القالب.</li>
+      <li>حالة الخادم تتلون: بنفسجي عند online، ووردي عند offline، ورمادي عند unknown.</li>
+      <li>الحالة تتغير كل 5 ثوانٍ من داخل <code>ngOnInit</code>.</li>
+      <li>الكلاس يكتب <code>implements OnInit</code>.</li>
+    </ul>
+  </div>
+
+  <h2>خلاصة الجزء الثاني</h2>
+  <ol>
+    <li><strong>Control:</strong> اجمع العنوان والحقل في مكوّن واحد.</li>
+    <li><strong>Multiple elements:</strong> استخدم المكوّن أكثر من مرة، واقبل <code>input</code> أو <code>textarea</code> فقط.</li>
+    <li><strong>Component styles:</strong> انقل تنسيق كل جزء إلى ملفه.</li>
+    <li><strong>Encapsulation:</strong> المحتوى المسقط قد لا يأخذ تنسيق المكوّن إلا بعد ضبط التغليف. التغليف وحده لا يكفي إذا غاب الصنف <code>control</code>.</li>
+    <li><strong>:host و host:</strong> نسّق عنصر المكوّن نفسه، وأضف عليه الصنف من داخل المكوّن.</li>
+    <li><strong>HostBinding و HostListener و ElementRef:</strong> اربط حالة وحدثاً بالـ Host، والوصول إلى DOM يكون عند الحاجة فقط.</li>
+    <li><strong>Class Binding:</strong> اجعل اللون نتيجة للحالة.</li>
+    <li><strong>setInterval ثم ngOnInit ثم OnInit:</strong> غيّر الحالة في الوقت الصحيح من دورة الحياة، ودع الواجهة تمنع خطأ الاسم.</li>
+  </ol>
 </section>
 
 </body>
